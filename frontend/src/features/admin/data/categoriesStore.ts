@@ -46,11 +46,3 @@ export function restoreCategory(id: string): void {
   category.active = true
   saveAdminData(data)
 }
-
-export function setCategoryActive(id: string, active: boolean): void {
-  const data = getAdminData()
-  const category = data.categories.find((entry) => entry.id === id)
-  if (!category) return
-  category.active = active
-  saveAdminData(data)
-}

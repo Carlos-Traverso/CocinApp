@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { nextPlanRecipeIndex, planRecipeKeyAction, recipesForMeal, searchPlanRecipes, suggestedPlanRecipes } from '../src/features/planner/domain/recipeSearch'
 import { sampleRecipes } from '../src/mocks/recipes'
 import test from 'node:test'
-import { getPlannedMealsForDate, localDateKey, meals, weekDates, setPlannedMeal, movePlannedMeal } from '../src/features/planner/domain/planner'
+import { getPlannedMealsForDate, localDateKey, meals, weekDates, setPlannedMeal } from '../src/features/planner/domain/planner'
 import { readMealPlan, writeMealPlan } from '../src/features/planner/data/localMealPlanStore'
 
 test('week starts on Monday and crosses month boundaries', () => {
@@ -102,14 +102,13 @@ test('planner suggestions and search stay within the chosen meal and normalize a
   assert.deepEqual(recipesForMeal([categoryFallback], 'Cena').map((recipe) => recipe.id), ['category-fallback'])
 })
 
-test('planned portions persist per slot and moving an assignment swaps an occupied destination', () => {
+test('planned portions persist independently in each slot across weeks', () => {
   const weekOne = weekDates(new Date(2026, 9, 7))
   const weekTwo = weekDates(new Date(2026, 9, 14))
   const first = setPlannedMeal([], weekOne[0], 'Desayuno', 'quinoa-bowl', 3)
   const both = setPlannedMeal(first, weekTwo[0], 'Cena', 'pumpkin-pasta', 5)
-  const occupied = setPlannedMeal(both, weekOne[1], 'Almuerzo', 'chickpea-salad', 4)
-  const moved = movePlannedMeal(occupied, { date: weekOne[0], meal: 'Desayuno' }, { date: weekOne[1], meal: 'Almuerzo' })
-  assert.deepEqual(moved.find((item) => item.date === weekOne[1]), { date: weekOne[1], meal: 'Almuerzo', recipeId: 'quinoa-bowl', portions: 3 })
-  assert.deepEqual(moved.find((item) => item.date === weekOne[0]), { date: weekOne[0], meal: 'Desayuno', recipeId: 'chickpea-salad', portions: 4 })
-  assert.deepEqual(moved.find((item) => item.date === weekTwo[0]), { date: weekTwo[0], meal: 'Cena', recipeId: 'pumpkin-pasta', portions: 5 })
+  const plan = setPlannedMeal(both, weekOne[1], 'Almuerzo', 'chickpea-salad', 4)
+  assert.deepEqual(plan.find((item) => item.date === weekOne[0]), { date: weekOne[0], meal: 'Desayuno', recipeId: 'quinoa-bowl', portions: 3 })
+  assert.deepEqual(plan.find((item) => item.date === weekOne[1]), { date: weekOne[1], meal: 'Almuerzo', recipeId: 'chickpea-salad', portions: 4 })
+  assert.deepEqual(plan.find((item) => item.date === weekTwo[0]), { date: weekTwo[0], meal: 'Cena', recipeId: 'pumpkin-pasta', portions: 5 })
 })

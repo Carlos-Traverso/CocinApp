@@ -11,10 +11,10 @@ global.window = { dispatchEvent: () => {} } as unknown as Window & typeof global
 
 import assert from 'node:assert/strict'
 import test, { beforeEach, describe } from 'node:test'
-import { findActiveIngredient, getActiveCategories, getActiveUnits, getAdminData, saveAdminData } from '../src/features/admin/data/localAdminStore'
-import { createCategory, deleteCategory, restoreCategory, setCategoryActive, updateCategory } from '../src/features/admin/data/categoriesStore'
-import { createUnit, deleteUnit, restoreUnit, setUnitActive } from '../src/features/admin/data/unitsStore'
-import { createIngredient, deleteIngredient, restoreIngredient, setIngredientActive, updateIngredient } from '../src/features/admin/data/ingredientsStore'
+import { getAdminData, saveAdminData } from '../src/features/admin/data/localAdminStore'
+import { createCategory, deleteCategory, restoreCategory, updateCategory } from '../src/features/admin/data/categoriesStore'
+import { createUnit, deleteUnit, restoreUnit, updateUnit } from '../src/features/admin/data/unitsStore'
+import { createIngredient, deleteIngredient, restoreIngredient, updateIngredient } from '../src/features/admin/data/ingredientsStore'
 import { createRecipe, createSeedRecipeOverride, deleteRecipe, duplicateRecipe, prepareSeedRecipeOverride, setRecipeActive, setRecipeFeatured, updateRecipe } from '../src/features/admin/data/recipesStore'
 import { getAvailableRecipes } from '../src/features/recipes/data/availableRecipes'
 import { getKnownRecipes, getRecipeById } from '../src/features/recipes/data/availableRecipes'
@@ -357,25 +357,24 @@ describe('admin catalog usage', () => {
 })
 
 describe('admin active state', () => {
-  test('creates, edits and filters catalog entities without reactivating them accidentally', () => {
+  test('edits preserve inactive catalog entities and existing pantry items', () => {
     saveAdminData({ categories: [], units: [], ingredients: [], recipes: [] })
     const categoryId = createCategory('Temporales', false)
     const unitId = createUnit('Gramo', 'g', 'masa', undefined, undefined, true)
-    setCategoryActive(categoryId, false)
     updateCategory(categoryId, 'Temporales editados')
     assert.equal(getAdminData().categories.find((item) => item.id === categoryId)?.active, false)
-    assert.equal(getActiveCategories().includes('Temporales editados'), false)
 
-    setCategoryActive(categoryId, true)
+    updateCategory(categoryId, 'Temporales editados', true)
     const ingredientId = createIngredient('Ingrediente temporal', categoryId, unitId, false)
     updateIngredient(ingredientId, 'Ingrediente editado', categoryId, unitId)
     assert.equal(getAdminData().ingredients.find((item) => item.id === ingredientId)?.active, false)
-    assert.equal(findActiveIngredient('Ingrediente editado'), undefined)
-    setIngredientActive(ingredientId, true)
-    setUnitActive(unitId, false)
+    updateIngredient(ingredientId, 'Ingrediente editado', categoryId, unitId, true)
+    assert.equal(getAdminData().ingredients.find((item) => item.id === ingredientId)?.active, true)
+    updateUnit(unitId, 'Gramo', 'g', 'masa', undefined, undefined, false)
+    updateUnit(unitId, 'Gramo', 'g', 'masa')
     assert.equal(getAdminData().units.find((item) => item.id === unitId)?.active, false)
-    assert.equal(getActiveUnits().includes('g'), false)
-    setCategoryActive(categoryId, false)
+    updateCategory(categoryId, 'Temporales editados', false)
+    assert.equal(getAdminData().categories.find((item) => item.id === categoryId)?.active, false)
     const entries = new Map<string, string>([['cocinapp.pantry.v1', JSON.stringify([{ id: 'existing', name: 'Ingrediente editado', category: 'Temporales editados', quantity: 1, unit: 'g', minimum: 0, expiry: null }])]])
     const storage = { getItem: (key: string) => entries.get(key) ?? null, setItem: (key: string, value: string) => { entries.set(key, value) } }
     assert.equal(readPantryItems(storage).length, 1)

@@ -168,8 +168,7 @@
   }
 
   .field :is(input:not([type='checkbox'], [type='radio']), textarea, select),
-  .recipe-picker-search input,
-  .recipe-hero-search input {
+  .recipe-picker-search input {
     min-width: 0;
     font-size: 16px;
   }

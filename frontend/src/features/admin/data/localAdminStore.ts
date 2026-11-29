@@ -123,42 +123,12 @@ export function saveAdminData(data: AdminStorageData): void {
   window.dispatchEvent(new Event('cocinapp:admin-updated'))
 }
 
-// Helpers for merging defaults with admin data
-
-export function getActiveCategories(): string[] {
-  const data = getAdminData()
-  const custom = data.categories.filter((c) => c && c.active && !c.isDeleted && typeof c.name === 'string').map((c) => c.name)
-  const activeDefaults = defaultPantryCategories.filter((name) => {
-    const record = data.categories.find((category) => normalizePantryName(category.name) === normalizePantryName(name))
-    return !record || record.active && !record.isDeleted
-  })
-  const combined = new Set([...activeDefaults, ...custom])
-  return Array.from(combined).sort((a, b) => a.localeCompare(b, 'es'))
-}
-
-export function getActiveUnits(): string[] {
-  const data = getAdminData()
-  const custom = data.units.filter((u) => u && u.active && !u.isDeleted && typeof u.abbreviation === 'string').map((u) => u.abbreviation)
-  const activeDefaults = defaultPantryUnits.filter((abbreviation) => {
-    const record = data.units.find((unit) => unit.abbreviation.toLocaleLowerCase('es') === abbreviation.toLocaleLowerCase('es'))
-    return !record || record.active && !record.isDeleted
-  })
-  const combined = new Set([...activeDefaults, ...custom])
-  return Array.from(combined)
-}
-
 export function getKnownCategories(): string[] {
   return [...new Set([...defaultPantryCategories, ...getAdminData().categories.filter((category) => category && typeof category.name === 'string').map((category) => category.name)])]
 }
 
 export function getKnownUnits(): string[] {
   return [...new Set([...defaultPantryUnits, ...getAdminData().units.filter((unit) => unit && typeof unit.abbreviation === 'string').map((unit) => unit.abbreviation)])]
-}
-
-export function findActiveIngredient(name: string) {
-  const normalized = normalizePantryName(name)
-  if (!normalized) return undefined
-  return getAdminData().ingredients.find((ingredient) => ingredient.active && !ingredient.isDeleted && normalizePantryName(ingredient.name) === normalized)
 }
 
 export function resolveIngredientCategory(name: string, data = getAdminData()): string {

@@ -8,5 +8,3 @@ export const appNavigation = [
   { id: 'history', to: '/history', label: 'Historial', mobileLabel: 'Historial', mobile: true },
   { id: 'profile', to: '/profile', label: 'Perfil', mobileLabel: 'Perfil', mobile: true },
 ] as const
-
-export const mobileNavigationPaths = appNavigation.filter((item) => item.mobile).map((item) => item.to)

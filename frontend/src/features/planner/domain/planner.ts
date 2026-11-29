@@ -29,11 +29,3 @@ export function setPlannedMeal(plan: PlannedMeal[], date: string, meal: Meal, re
   const previous = plan.find((item) => item.date === date && item.meal === meal && item.recipeId === recipeId)
   return [...remaining, { date, meal, recipeId, portions: Math.max(1, Math.min(20, Math.round(portions ?? previous?.portions ?? 2))) }]
 }
-
-export function movePlannedMeal(plan: PlannedMeal[], from: Pick<PlannedMeal, 'date' | 'meal'>, to: Pick<PlannedMeal, 'date' | 'meal'>): PlannedMeal[] {
-  const moving = plan.find((item) => item.date === from.date && item.meal === from.meal)
-  if (!moving) return plan
-  const displaced = plan.find((item) => item.date === to.date && item.meal === to.meal)
-  const cleared = plan.filter((item) => !(item.date === from.date && item.meal === from.meal) && !(item.date === to.date && item.meal === to.meal))
-  return [...cleared, { ...moving, date: to.date, meal: to.meal }, ...(displaced ? [{ ...displaced, date: from.date, meal: from.meal }] : [])]
-}

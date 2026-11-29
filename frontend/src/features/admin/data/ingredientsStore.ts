@@ -45,11 +45,3 @@ export function restoreIngredient(id: string): void {
   ingredient.active = true
   saveAdminData(data)
 }
-
-export function setIngredientActive(id: string, active: boolean): void {
-  const data = getAdminData()
-  const ingredient = data.ingredients.find((entry) => entry.id === id)
-  if (!ingredient) return
-  ingredient.active = active
-  saveAdminData(data)
-}

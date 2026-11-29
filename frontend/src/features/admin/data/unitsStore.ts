@@ -45,11 +45,3 @@ export function restoreUnit(id: string): void {
   unit.active = true
   saveAdminData(data)
 }
-
-export function setUnitActive(id: string, active: boolean): void {
-  const data = getAdminData()
-  const unit = data.units.find((entry) => entry.id === id)
-  if (!unit) return
-  unit.active = active
-  saveAdminData(data)
-}

@@ -45,8 +45,8 @@ function RecipePagination({ currentPage, pageCount, onPageChange, position }: { 
   </nav>
 }
 
-function RecipeArtwork({ recipe, size = 'card' }: { recipe: Recipe; size?: 'hero' | 'card' | 'mini' }) {
-  return <RecipeImage className={`recipe-artwork recipe-artwork-${size}`} loading={size === 'hero' ? 'eager' : 'lazy'} recipe={recipe} />
+function RecipeArtwork({ recipe }: { recipe: Recipe }) {
+  return <RecipeImage className="recipe-artwork recipe-artwork-card" recipe={recipe} />
 }
 
 export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean }) {

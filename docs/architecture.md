@@ -11,7 +11,7 @@ React, TypeScript and Vite form the web client. Supabase Auth establishes identi
 | Data contracts and adapters | `frontend/src/features/*/data` | Async repository interfaces, Supabase adapters and browser storage. |
 | Backend | `backend/supabase` | Schema, permissions, transactions, administrative Edge Function and database tests. |
 
-Screens use repositories for business data and repositories translate between storage and domain models. The standalone HTML prototypes in `docs/reference/pantallas/` are design references outside the React application.
+Screens use repositories for business data and repositories translate between storage and domain models.
 
 ## Domain rules
 

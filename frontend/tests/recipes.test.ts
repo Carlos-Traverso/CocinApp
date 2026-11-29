@@ -8,7 +8,7 @@ import { filterRecipes, getIngredientAvailability, getIngredientDeficits, getRec
 import { readFavoriteIds, writeFavoriteIds } from '../src/features/recipes/data/localFavoritesStore'
 import { discoverRecipes } from '../src/features/recipes/domain/recipeDiscovery'
 import type { PantryItem } from '../src/features/pantry/domain/pantry'
-import { mergeRecipeSeed, recipeSeed, recipeSeedVersion } from '../src/features/recipes/data/recipeSeed'
+import { mergeRecipeSeed, recipeSeed } from '../src/features/recipes/data/recipeSeed'
 import { buildRecipeRecommendations } from '../src/features/recipes/domain/recipeRecommendations'
 import { adminSeedId, createInitialAdminData } from '../src/features/admin/data/adminSeed'
 import { saveAdminData } from '../src/features/admin/data/localAdminStore'
@@ -39,8 +39,7 @@ test('ingredient availability checks quantity, unit and expiry', () => {
   assert.deepEqual(result.missing.map((item) => item.name), ['Tomates cherry', 'Aceite de oliva', 'Limón'])
 })
 
-test('the versioned seed provides a complete varied catalog and remains idempotent', () => {
-  assert.equal(recipeSeedVersion, 4)
+test('the seed provides a complete varied catalog and remains idempotent', () => {
   assert.equal(recipeSeed.length, 42)
   assert.deepEqual(new Set(recipeSeed.map((recipe) => recipe.category)), new Set(['Almuerzo', 'Cena', 'Desayuno', 'Merienda']))
   assert.equal(recipeSeed.every((recipe) => recipe.steps.length > 0 && recipe.ingredients.length > 0 && recipe.symbol), true)
