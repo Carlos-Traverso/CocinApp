@@ -78,12 +78,12 @@ export function createSupabaseCookingRepository(deps:{getClient:()=>Client; asse
       if(!current){const recipe=next.recipeSnapshot??getRecipeById(next.recipeId,true);if(!recipe)throw new Error('Recargá la receta antes de guardar el progreso.');current=await ensure(recipe,s,next.portions)}
       if(!current.version||!current.relationalId)throw new Error('Recargá la cocina antes de continuar.')
       const base=previous ?? (current===next?undefined:current)
-      if(!base)return
+      if(!base)throw new Error('Recargá la cocina antes de guardar el progreso.')
       if(!base.relationalId || !base.version)throw new Error('Recargá la cocina antes de continuar.')
       const actions:Array<[string,number|null,number|null]> = []
       if(next.portions!==base.portions)actions.push(['portions',null,next.portions])
-      if(next.stepIndex!==base.stepIndex)actions.push(['move',next.stepIndex,null])
       for(const step of new Set([...base.completed,...next.completed])) if(base.completed.includes(step)!==next.completed.includes(step)) actions.push([next.completed.includes(step)?'complete':'uncomplete',step,null])
+      if(next.stepIndex!==base.stepIndex)actions.push(['move',next.stepIndex,null])
       const bt=base.timer,nt=next.timer
       if(JSON.stringify(bt)!==JSON.stringify(nt) && next.stepIndex===base.stepIndex){
         if(!nt && bt)actions.push(['timer_reset',next.stepIndex,null])

@@ -99,7 +99,12 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
             await mockCookingRepository.saveSession(activeSession, saved ?? undefined)
             if (current) { setSession({ ...activeSession }); if (activeSession.recipeSnapshot) setRecipe(activeSession.recipeSnapshot) }
           }
-          catch { if (current) void notify({ type: 'error', title: 'No se pudo guardar el progreso', message: 'Revisá el espacio disponible del navegador e intentá de nuevo.' }) }
+          catch (error) {
+            if (current) {
+              setReloadRequired(true)
+              void notify({ type: 'error', title: 'No se pudo guardar el progreso', message: writeFailureMessage(error, 'Recargá la cocina antes de continuar.') ?? 'No se confirmó el inicio de la sesión. Recargá la cocina antes de continuar.' })
+            }
+          }
           finally { progressWriteRef.current = false; if (current) setPersistingProgress(false) }
         }
       }
@@ -164,7 +169,7 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
   const estimatedRemaining = remainingRecipeMinutes(recipe, session.stepIndex, activeTimer ? remainingMs : undefined)
 
   async function update(next: CookingSession): Promise<boolean> {
-    if (progressWriteRef.current) return false
+    if (progressWriteRef.current || reloadRequired) return false
     progressWriteRef.current = true
     setPersistingProgress(true)
     try {
@@ -172,7 +177,11 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
       setSession({ ...next })
       if (next.recipeSnapshot) setRecipe(next.recipeSnapshot)
       return true
-    } catch (error) { void notify({ type: 'error', title: 'No se pudo guardar el progreso', message: writeFailureMessage(error, 'Recargá la cocina antes de volver a intentar.') ?? 'No se confirmó el progreso. Recargá la cocina antes de continuar.' }); return false }
+    } catch (error) {
+      setReloadRequired(true)
+      void notify({ type: 'error', title: 'No se pudo guardar el progreso', message: writeFailureMessage(error, 'Recargá la cocina antes de volver a intentar.') ?? 'No se confirmó el progreso. Recargá la cocina antes de continuar.' })
+      return false
+    }
     finally { progressWriteRef.current = false; setPersistingProgress(false) }
   }
 
@@ -193,6 +202,7 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
 
   async function leave() {
     if (persistingProgress || progressWriteRef.current) return
+    if (reloadRequired) { navigate(`/recipes/${recipe!.id}`); return }
     if (await update({ ...session!, timer: undefined })) navigate(`/recipes/${recipe!.id}`)
   }
 
@@ -252,7 +262,8 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
     <div aria-label="Progreso de la receta" aria-valuetext={`Paso ${currentStep} de ${stepCount}`} className="cooking-progress" role="progressbar" aria-valuemax={stepCount} aria-valuemin={0} aria-valuenow={currentStep}><div style={{ width: `${currentStep / stepCount * 100}%` }} /></div>
     <div className="cooking-content" ref={contentRef} role="region" aria-label="Instrucciones e ingredientes" tabIndex={0}>
     <main className="cooking-main">
-      <section aria-labelledby="cooking-step-title" className="cooking-step">
+      <section aria-labelledby="cooking-step-title" className={`cooking-step${recipe.steps[session.stepIndex].length > 140 ? ' cooking-step-long' : ''}`}>
+        {reloadRequired && <div className="form-message error" role="alert"><strong>El progreso no quedó confirmado.</strong><p>Recargá la cocina antes de continuar.</p><button className="button button-primary" onClick={() => window.location.reload()} type="button">Recargar cocina</button></div>}
         {resumeMessage && <p className="cooking-resumed" role="status">{resumeMessage}</p>}
         <div className="cooking-step-symbol"><CookingPot size={35} aria-hidden="true" /></div>
         <h2 id="cooking-step-title">{recipe.steps[session.stepIndex]}</h2>
@@ -265,14 +276,14 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
           {guidance.tip && <aside className="cooking-guidance-card cooking-tip"><strong><Lightbulb size={17} aria-hidden="true" /> Tip de cocina</strong><p>{guidance.tip}</p></aside>}
           {guidance.warning && <aside className="cooking-guidance-card cooking-warning"><strong><AlertTriangle size={17} aria-hidden="true" /> Atención</strong><p>{guidance.warning}</p></aside>}
           {guidance.nextStepPreview && <section className="cooking-guidance-card"><strong>Próximo paso</strong><p>{guidance.nextStepPreview}</p></section>}
-          {guidance.durationMinutes > 0 && <section aria-label="Temporizador del paso" className={`cooking-guidance-card cooking-timer${finishedTimer ? ' finished' : ''}`}><span>Temporizador · {guidance.durationMinutes} min sugeridos</span><output aria-label="Tiempo restante" aria-live={finishedTimer ? 'assertive' : 'off'}>{formatTime(activeTimer ? remainingMs : guidance.durationMinutes * 60_000)}</output><div className="cooking-timer-actions">{activeTimer?.deadlineAt && !finishedTimer ? <button className="button button-quiet" disabled={persistingProgress} onClick={pauseTimer} type="button">Pausar</button> : !finishedTimer ? <button className="button button-quiet" disabled={persistingProgress} onClick={startTimer} type="button">{activeTimer ? 'Reanudar' : 'Iniciar'}</button> : null}{activeTimer && <button className="button button-quiet" disabled={persistingProgress} onClick={() => void update(resetStepTimer(session))} type="button">Reiniciar</button>}</div></section>}
+          {guidance.durationMinutes > 0 && <section aria-label="Temporizador del paso" className={`cooking-guidance-card cooking-timer${finishedTimer ? ' finished' : ''}`}><span>Temporizador · {guidance.durationMinutes} min sugeridos</span><output aria-label="Tiempo restante" aria-live={finishedTimer ? 'assertive' : 'off'}>{formatTime(activeTimer ? remainingMs : guidance.durationMinutes * 60_000)}</output><div className="cooking-timer-actions">{activeTimer?.deadlineAt && !finishedTimer ? <button className="button button-quiet" disabled={persistingProgress || reloadRequired} onClick={pauseTimer} type="button">Pausar</button> : !finishedTimer ? <button className="button button-quiet" disabled={persistingProgress || reloadRequired} onClick={startTimer} type="button">{activeTimer ? 'Reanudar' : 'Iniciar'}</button> : null}{activeTimer && <button className="button button-quiet" disabled={persistingProgress || reloadRequired} onClick={() => void update(resetStepTimer(session))} type="button">Reiniciar</button>}</div></section>}
         </div>
         <p className="cooking-remaining"><Clock3 size={16} aria-hidden="true" /> Tiempo estimado restante: {estimatedRemaining > 0 ? `${estimatedRemaining} min` : 'sin estimación'}</p>
       </section>
-      <div className="cooking-side-column"><aside className="cooking-side"><RecipeImage className="cooking-recipe-image" recipe={recipe} /><div className="cooking-portions"><div><strong>Porciones</strong><small>Cantidades para esta preparación</small></div><div><button aria-label="Disminuir porciones" disabled={persistingProgress || session.portions <= 1} onClick={() => void updatePortions(session.portions - 1)} type="button"><Minus size={17} /></button><output aria-live="polite">{session.portions}</output><button aria-label="Aumentar porciones" disabled={persistingProgress || session.portions >= 20} onClick={() => void updatePortions(session.portions + 1)} type="button"><Plus size={17} /></button></div></div><details open><summary>Ingredientes necesarios</summary><ul>{ingredients.map((ingredient, index) => <li key={`${ingredient.name}-${ingredient.unit}-${index}`}><span>{ingredient.name}</span><strong>{formatPantryAmount(ingredient.quantity, ingredient.unit)}</strong></li>)}</ul></details></aside></div>
+      <div className="cooking-side-column"><aside className="cooking-side"><RecipeImage className="cooking-recipe-image" recipe={recipe} /><div className="cooking-portions"><div><strong>Porciones</strong><small>Cantidades para esta preparación</small></div><div><button aria-label="Disminuir porciones" disabled={persistingProgress || reloadRequired || session.portions <= 1} onClick={() => void updatePortions(session.portions - 1)} type="button"><Minus size={17} /></button><output aria-live="polite">{session.portions}</output><button aria-label="Aumentar porciones" disabled={persistingProgress || reloadRequired || session.portions >= 20} onClick={() => void updatePortions(session.portions + 1)} type="button"><Plus size={17} /></button></div></div><details open><summary>Ingredientes necesarios</summary><ul>{ingredients.map((ingredient, index) => <li key={`${ingredient.name}-${ingredient.unit}-${index}`}><span>{ingredient.name}</span><strong>{formatPantryAmount(ingredient.quantity, ingredient.unit)}</strong></li>)}</ul></details></aside></div>
     </main>
     </div>
-    <footer className="cooking-footer"><button className="button button-quiet" disabled={persistingProgress || session.stepIndex === 0} onClick={() => void update(moveStep(session, -1, stepCount))} type="button"><ChevronLeft size={19} /> Anterior</button><span aria-live="polite">{persistingProgress ? 'Guardando progreso…' : `${completedCount} de ${stepCount} completados`}</span>{session.stepIndex === stepCount - 1 ? <button className="button button-primary" disabled={persistingProgress || saving} onClick={completeAndConfirm} type="button"><Check size={19} /> Finalizar</button> : <button className="button button-primary" disabled={persistingProgress || saving} onClick={() => void update(advanceStep(session, stepCount))} type="button">Siguiente <ChevronRight size={19} /></button>}</footer>
+    <footer className="cooking-footer"><button className="button button-quiet" disabled={persistingProgress || reloadRequired || session.stepIndex === 0} onClick={() => void update(moveStep(session, -1, stepCount))} type="button"><ChevronLeft size={19} /> Anterior</button><span aria-live="polite">{persistingProgress ? 'Guardando progreso…' : `${completedCount} de ${stepCount} completados`}</span>{session.stepIndex === stepCount - 1 ? <button className="button button-primary" disabled={persistingProgress || reloadRequired || saving} onClick={completeAndConfirm} type="button"><Check size={19} /> Finalizar</button> : <button className="button button-primary" disabled={persistingProgress || reloadRequired || saving} onClick={() => void update(advanceStep(session, stepCount))} type="button">Siguiente <ChevronRight size={19} /></button>}</footer>
     {finishing && <dialog aria-labelledby="finish-cooking-title" className="pantry-dialog cooking-finish-dialog" onCancel={(event) => { if (saving || (finishChoiceRef.current !== null && !reloadRequired)) event.preventDefault(); else setFinishing(false) }} ref={(node) => { if (node && !node.open) node.showModal() }}><h2 id="finish-cooking-title">Finalizar preparación</h2><p>Se guardarán {session.portions} porciones en tu historial. ¿Querés descontar los ingredientes usados de la despensa?</p>{finishChoiceRef.current !== null && <p role="status">Si la conexión se interrumpió, reintentá la misma decisión para confirmar el resultado.</p>}{reloadRequired && <div className="form-message error" role="alert"><strong>La sesión cambió.</strong><p>Recargá la cocina antes de volver a intentarlo.</p><button className="button button-primary" onClick={() => window.location.reload()} type="button">Recargar cocina</button></div>}{stockCheckError && <div className="form-message error" role="alert"><strong>No se pudo verificar la despensa.</strong><p>Podés finalizar sin descontar ingredientes.</p></div>}{stockVerified && <section aria-labelledby="cooking-stock-check-title" className="cooking-stock-check"><h3 id="cooking-stock-check-title">Control de despensa antes del descuento</h3><ul>{stockCheck.map((item, index) => <li key={`${item.ingredient.name}-${item.ingredient.unit}-${index}`}><strong>{item.ingredient.name}</strong><dl><div><dt>Disponible</dt><dd>{formatPantryAmount(item.available, item.ingredient.unit)}</dd></div><div><dt>Requerido</dt><dd>{formatPantryAmount(item.required, item.ingredient.unit)}</dd></div><div><dt>Faltante</dt><dd>{formatPantryAmount(item.missing, item.ingredient.unit)}</dd></div></dl><span>{item.missing === 0 ? 'Stock suficiente' : 'Stock insuficiente'}</span></li>)}</ul></section>}{stockVerified && stockCheck.some((item) => item.missing > 0) && <div className="form-message error" role="alert"><strong>No se puede descontar porque falta stock.</strong><p>Podés actualizar la despensa o finalizar sin descuento.</p></div>}<div className="cooking-finish-actions"><button className="button button-quiet" disabled={saving || finishChoiceRef.current !== null} onClick={() => setFinishing(false)} type="button">Seguir cocinando</button><button className="button button-quiet" disabled={saving || reloadRequired || finishChoiceRef.current === true} onClick={() => void finish(false)} type="button">Sin descuento</button><button className="button button-primary" disabled={saving || reloadRequired || !stockVerified || stockCheck.some((item) => item.missing > 0) || finishChoiceRef.current === false} onClick={() => void finish(true)} type="button">Descontar y finalizar</button></div></dialog>}
   </div>
 }

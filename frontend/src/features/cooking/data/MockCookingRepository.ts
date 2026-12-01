@@ -61,7 +61,7 @@ async function saveHistory(history: PreparationEvent[], sessionContext: Personal
 
 export const mockCookingRepository: CookingRepository = {
   async getSession(recipeId) { if (isRelationalCookingEnabled) return supabaseCookingRepository.getSession(recipeId); const context = capturePersonalDataSession(); return isSupabaseConfigured ? loadSession(recipeId, context) : getCookingSession(recipeId) },
-  async saveSession(session) { if (isRelationalCookingEnabled) return supabaseCookingRepository.saveSession(session); const context = capturePersonalDataSession(); if (!isSupabaseConfigured) return persistCookingSession(session); await saveSession(session, context) },
+  async saveSession(session, previous) { if (isRelationalCookingEnabled) return supabaseCookingRepository.saveSession(session, previous); const context = capturePersonalDataSession(); if (!isSupabaseConfigured) return persistCookingSession(session); await saveSession(session, context) },
   async getHistory() { if (isRelationalCookingEnabled) return supabaseCookingRepository.getHistory(); const context = capturePersonalDataSession(); return isSupabaseConfigured ? loadHistory(context) : getCookingHistory() },
   async removeHistoryEntry(eventId) {
     if (isRelationalCookingEnabled) return supabaseCookingRepository.removeHistoryEntry(eventId)

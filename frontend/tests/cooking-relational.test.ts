@@ -23,7 +23,7 @@ test('starts with stable UUID, reopens immutable snapshot, and sends expected ve
   assert.equal(calls.filter(([name])=>name==='start_my_cooking_session').length,1)
   await repo.saveSession({...opened!,stepIndex:1,completed:[0]},opened!)
   assert.equal(calls.find(([name])=>name==='update_my_cooking_session')?.[1].p_expected_version,1)
-  assert.deepEqual(calls.filter(([name])=>name==='update_my_cooking_session').map(([,args])=>args.p_action),['move','complete'])
+  assert.deepEqual(calls.filter(([name])=>name==='update_my_cooking_session').map(([,args])=>args.p_action),['complete','move'])
 })
 test('surfaces version conflicts and retries finish without repeating local stock writes',async()=>{
   const stale=Object.assign(createSession(recipe),{relationalId:'session-a',version:2,recipeSnapshot:recipe})
@@ -35,6 +35,23 @@ test('surfaces version conflicts and retries finish without repeating local stoc
   assert.equal(finishes.length,2)
   assert.deepEqual(finishes.map(([,args])=>[args.p_session_id,args.p_expected_version,args.p_deduct_stock]),[['session-a',2,true],['session-a',2,true]])
   assert.equal(calls.some(([name])=>name.includes('pantry')||name.includes('stock_write')),false)
+})
+
+test('refuses to report saved progress when the previous session was omitted', async () => {
+  const existing = Object.assign(createSession(recipe), { relationalId: 'session-a', version: 2, recipeSnapshot: recipe })
+  const { repo, calls } = harness(() => { throw new Error('Unexpected RPC') })
+  await assert.rejects(() => repo.saveSession({ ...existing, stepIndex: 1, completed: [0] }), /Recargá la cocina/)
+  assert.equal(calls.length, 0)
+})
+
+test('reports partial progress if moving fails after completing the current step', async () => {
+  const existing = Object.assign(createSession(recipe), { relationalId: 'session-a', version: 2, recipeSnapshot: recipe })
+  const { repo, calls } = harness((name, args) => {
+    if (name === 'update_my_cooking_session' && args.p_action === 'complete') return { version: 3 }
+    throw Object.assign(new Error('move failed'), { code: '22023' })
+  })
+  await assert.rejects(() => repo.saveSession({ ...existing, stepIndex: 1, completed: [0] }, existing), /Parte del progreso/)
+  assert.deepEqual(calls.map(([, args]) => args.p_action), ['complete', 'move'])
 })
 test('maps historical snapshot independent of current recipe catalog',async()=>{
   const {repo}=harness(name=>name==='get_my_cooking_history'?[{id:'event-a',session_id:'session-a',recipe_id:'recipe-uuid',recipe_snapshot:row('s').recipe_snapshot,cooked_at:'2026-02-01T12:00:00Z',portions:3,deduct_stock:false}]:[])

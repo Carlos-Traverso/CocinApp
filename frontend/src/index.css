@@ -340,6 +340,11 @@ h2 { margin-bottom: 7px; font-size: 19px; line-height: 1.3; }
 .cooking-step { text-align: center; }
 .cooking-step-symbol { display: grid; width: 76px; height: 76px; place-items: center; border-radius: 50%; margin: 18px auto 23px; background: var(--green-soft); color: var(--green-dark); }
 .cooking-step h2 { max-width: 700px; margin: 0 auto 30px; font-size: clamp(29px, 3vw, 39px); line-height: 1.3; }
+.cooking-step-long { text-align: left; }
+.cooking-step-long .cooking-step-symbol { width: 60px; height: 60px; margin: 8px 0 20px; }
+.cooking-step-long h2 { max-width: 680px; margin: 0 0 26px; font-size: clamp(21px, 2vw, 27px); font-weight: 600; line-height: 1.5; text-wrap: pretty; overflow-wrap: anywhere; }
+.cooking-step-long .cooking-guidance-grid { margin: 0; }
+.cooking-step-long .cooking-remaining { justify-content: flex-start; }
 .cooking-step-status { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 18px; color: var(--green-dark); font-size: 13px; font-weight: 700; }
 .cooking-resumed { max-width: 700px; margin: 0 auto 16px; border-radius: 7px; background: #eef5e9; padding: 10px 12px; color: var(--green-dark); font-size: 12px; }
 .cooking-special-instruction { max-width: 700px; margin: -12px auto 18px; color: #435144; font-size: 15px; line-height: 1.55; }
@@ -456,7 +461,7 @@ h2 { margin-bottom: 7px; font-size: 19px; line-height: 1.3; }
   .recipe-filter-footer { align-items: flex-start; flex-direction: column; gap: 5px; }
   .recipe-artwork-card { height: 145px; }
 }
-@media (max-width: 500px) { .cooking-main { padding: 24px 16px; } .cooking-step-symbol { width: 58px; height: 58px; margin: 12px auto 20px; } .cooking-step h2 { font-size: 27px; margin-bottom: 22px; } .cooking-guidance-grid { grid-template-columns: 1fr; } .cooking-finish-actions .button { width: 100%; } .history-actions .button { flex: 1; } }
+@media (max-width: 500px) { .cooking-main { padding: 24px 16px; } .cooking-step-symbol { width: 58px; height: 58px; margin: 12px auto 20px; } .cooking-step h2 { font-size: 27px; margin-bottom: 22px; } .cooking-step-long .cooking-step-symbol { margin: 8px 0 18px; } .cooking-step-long h2 { font-size: 20px; line-height: 1.5; } .cooking-guidance-grid { grid-template-columns: 1fr; } .cooking-finish-actions .button { width: 100%; } .history-actions .button { flex: 1; } }
 
 .shopping-primary-actions { justify-content: flex-end; }
 .shopping-state { font-weight: 750; color: var(--ink); }
