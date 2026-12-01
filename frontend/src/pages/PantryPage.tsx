@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { writeFailureMessage } from '../shared/data/writeFailure'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { FilterSelect } from '../components/FilterSelect'
@@ -327,9 +328,12 @@ export function PantryPage() {
   }
 
   return <div className="page pantry-page">
-    <header className="page-heading pantry-heading">
-      <div><p className="eyebrow">TUS INGREDIENTES</p><h1>Mi despensa</h1><p className="page-lead">Registrá cantidades y vencimientos para saber qué tenés disponible.</p></div>
-      <div className="pantry-head-actions">
+    <PageHeader
+      artwork="pantry"
+      eyebrow="TUS INGREDIENTES"
+      title="Mi despensa"
+      description="Registrá cantidades y vencimientos para saber qué tenés disponible."
+      actions={<div className="pantry-head-actions">
         {mustReloadPantry && <button className="button button-quiet" onClick={() => window.location.reload()} type="button">Recargar despensa</button>}
         {receiptDemoEnabled && <>
           <button className="button button-quiet" disabled={receiptBusy} onClick={() => receiptInputRef.current?.click()} type="button">
@@ -345,8 +349,8 @@ export function PantryPage() {
           focusBeforeDialog.current = event.currentTarget
           setEditor({ id: crypto.randomUUID(), name: '', category: categories[0] ?? 'Otros', quantity: Number.NaN, unit: activeUnits(catalog)[0] ?? 'g', minimum: 0, expiry: '' })
         }} ref={addButtonRef} type="button"><Plus size={18} /> Añadir ingrediente</button>
-      </div>
-    </header>
+      </div>}
+    />
 
     <section aria-label="Resumen de la despensa" className="pantry-summary">
       <button aria-pressed={filters.status === ''} onClick={() => setFilters(emptyFilters)} type="button"><ClipboardList aria-hidden="true" size={19} /><span>Productos</span><strong>{items.length}</strong></button>

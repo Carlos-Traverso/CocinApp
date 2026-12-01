@@ -102,28 +102,6 @@
 .onboarding-steps li[aria-current='step'] { border-color: var(--green); color: var(--green-dark); font-weight: 750; }
 .onboarding-steps li[aria-current='step'] .onboarding-step-icon { background: var(--green-dark); color: white; }
 
-.onboarding-heading { margin-bottom: 24px; }
-
-.onboarding-heading h1 {
-  margin: 0 0 8px;
-  outline: none;
-  color: var(--green-dark);
-  font-family: Georgia, 'Times New Roman', serif;
-  font-size: clamp(34px, 4.2vw, 54px);
-  font-weight: 500;
-  letter-spacing: -.045em;
-  line-height: 1.03;
-  text-wrap: balance;
-}
-
-.onboarding-heading p {
-  max-width: 52ch;
-  margin: 0;
-  color: var(--muted);
-  font-size: 15px;
-  line-height: 1.5;
-}
-
 .onboarding-fieldset { min-inline-size: 0; margin: 0; border: 0; padding: 0; }
 
 .onboarding-details {
@@ -341,8 +319,6 @@
 @media (min-width: 761px) and (max-height: 770px) {
   .onboarding-form { padding-block: clamp(16px, 3.4dvh, 26px); }
   .onboarding-steps { margin-bottom: 18px; }
-  .onboarding-heading { margin-bottom: 18px; }
-  .onboarding-heading h1 { font-size: clamp(34px, min(4vw, 6.6dvh), 46px); }
   .onboarding-details { margin-top: 12px; padding: 12px; }
   .onboarding-details-title { margin-bottom: 8px; }
   .onboarding-fields { row-gap: 8px; }
@@ -352,7 +328,7 @@
 @media (min-width: 761px) and (max-height: 640px) {
   .onboarding-page { --onboarding-vertical-gap: 10px; }
   .onboarding-form { --onboarding-control-height: 40px; padding-block: 16px; }
-  .onboarding-steps, .onboarding-heading { margin-bottom: 12px; }
+  .onboarding-steps { margin-bottom: 12px; }
   .onboarding-steps li { padding-bottom: 7px; }
   .onboarding-details { padding: 10px; }
   .onboarding-actions .button { min-height: 44px; }
@@ -421,7 +397,6 @@
     scroll-padding-block: 12px;
   }
   .onboarding-steps { margin-bottom: 24px; }
-  .onboarding-heading h1 { font-size: clamp(31px, 8.7vw, 44px); }
   .onboarding-details { margin-top: 18px; padding: 0; border-color: #d7e4d6; }
   .onboarding-details-title { display: none; }
   .onboarding-details-toggle {
@@ -473,8 +448,6 @@
   .onboarding-steps li { gap: 4px; font-size: 11px; }
   .onboarding-step-icon { width: 23px; height: 23px; }
   .onboarding-step-icon svg { width: 13px; height: 13px; }
-  .onboarding-heading { margin-bottom: 18px; }
-  .onboarding-heading p { font-size: 14px; }
   .onboarding-preferences { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .onboarding-options { gap: 9px; }
   .onboarding-choice-body { min-height: 86px; padding: 10px; }

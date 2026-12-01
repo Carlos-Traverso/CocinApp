@@ -132,17 +132,6 @@
     font-size: 14px;
   }
 
-  .page-heading {
-    min-height: 0;
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-  }
-
-  .page-heading > .button {
-    align-self: start;
-  }
-
   .page .button,
   .access-card .button,
   .pantry-dialog .button,
@@ -431,8 +420,7 @@
 
 @media (max-width: 520px) {
   .recipe-detail-actions .button,
-  .recipe-ingredient-actions .button,
-  .history-page .page-heading > .button {
+  .recipe-ingredient-actions .button {
     width: 100%;
   }
 

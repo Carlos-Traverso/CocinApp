@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { writeFailureMessage } from '../shared/data/writeFailure'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { FilterSelect } from '../components/FilterSelect'
@@ -173,7 +174,13 @@ export function ShoppingPage() {
   const mutating = working !== ''
 
   return <div className="page shopping-page">
-    <header className="page-heading"><div><p className="eyebrow">ORGANIZÁ TUS COMPRAS</p><h1>Lista de compras</h1><p className="page-lead">Agregá artículos o calculá lo que falta para cocinar.</p></div><button className="button button-primary" disabled={loading || mutating} onClick={() => { setDraft(emptyItem()); setError('') }} type="button"><Plus size={17} /> Añadir artículo</button></header>
+    <PageHeader
+      artwork="shopping"
+      eyebrow="ORGANIZÁ TUS COMPRAS"
+      title="Lista de compras"
+      description="Agregá artículos o calculá lo que falta para cocinar."
+      actions={<button className="button button-primary" disabled={loading || mutating} onClick={() => { setDraft(emptyItem()); setError('') }} type="button"><Plus size={17} /> Añadir artículo</button>}
+    />
 
     <section aria-label="Añadir sugerencias" className="shopping-imports"><button className="button button-quiet" disabled={loading || mutating} onClick={importPlan} type="button"><CalendarDays size={17} /> Desde el plan semanal</button><button className="button button-quiet" disabled={loading || mutating} onClick={importFavorites} type="button"><Heart size={17} /> Desde favoritos</button><button className="button button-quiet" disabled={loading || mutating} onClick={() => void importSuggestions(() => mockShoppingRepository.suggestionsForRestock(), 'la despensa')} type="button"><Refrigerator size={17} /> Reponer despensa</button></section>
 

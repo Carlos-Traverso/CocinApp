@@ -1,3 +1,4 @@
+import { PageHeader, type HeaderIllustration } from '../components/PageHeader'
 import { isRelationalAdminEnabled } from '../shared/data/supabaseClient'
 import { recipeRepository } from '../features/recipes/data/recipeData'
 import { LoadingScreen } from '../components/LoadingScreen'
@@ -18,51 +19,45 @@ import { useNotifications } from '../shared/notifications/NotificationProvider'
 export function AdminPage() {
   return (
     <div className="page feature-page">
-      <header className="page-heading">
-        <div>
-          <p className="eyebrow">PANEL GENERAL</p>
-          <h1>Dashboard</h1>
-          <p className="page-lead">Estado general de los catálogos que alimentan CocinAPP.</p>
-        </div>
-      </header>
+      <PageHeader artwork="admin" eyebrow="PANEL GENERAL" title="Dashboard" description="Estado general de los catálogos que alimentan CocinAPP." />
       <OverviewTab />
     </div>
   )
 }
 
-function AdminSection({ eyebrow, title, description, children }: { eyebrow: string; title: string; description: string; children: ReactNode }) {
+function AdminSection({ artwork, eyebrow, title, description, children }: { artwork: HeaderIllustration; eyebrow: string; title: string; description: string; children: ReactNode }) {
   return <div className="page feature-page">
-    <header className="page-heading"><div><p className="eyebrow">{eyebrow}</p><h1>{title}</h1><p className="page-lead">{description}</p></div></header>
+    <PageHeader artwork={artwork} eyebrow={eyebrow} title={title} description={description} />
     <section className="pane">{children}</section>
   </div>
 }
 
 export function AdminRecipesPage() {
-  return <AdminSection eyebrow="CONTENIDO OFICIAL" title="Recetas" description="Creá, revisá y publicá las recetas disponibles para cocinar."><RecipesTab /></AdminSection>
+  return <AdminSection artwork="admin-recipes" eyebrow="CONTENIDO OFICIAL" title="Recetas" description="Creá, revisá y publicá las recetas disponibles para cocinar."><RecipesTab /></AdminSection>
 }
 
 export function AdminIngredientsPage() {
-  return <AdminSection eyebrow="CATÁLOGO MAESTRO" title="Ingredientes" description="Administrá los ingredientes reutilizados por recetas y despensa."><IngredientsTab /></AdminSection>
+  return <AdminSection artwork="ingredients" eyebrow="CATÁLOGO MAESTRO" title="Ingredientes" description="Administrá los ingredientes reutilizados por recetas y despensa."><IngredientsTab /></AdminSection>
 }
 
 export function AdminCategoriesPage() {
-  return <AdminSection eyebrow="ORGANIZACIÓN" title="Categorías" description="Clasificá los ingredientes sin perder sus relaciones existentes."><CategoriesTab /></AdminSection>
+  return <AdminSection artwork="categories" eyebrow="ORGANIZACIÓN" title="Categorías" description="Clasificá los ingredientes sin perder sus relaciones existentes."><CategoriesTab /></AdminSection>
 }
 
 export function AdminUnitsPage() {
-  return <AdminSection eyebrow="CATÁLOGO MAESTRO" title="Unidades" description="Definí las unidades compatibles con cantidades e ingredientes."><UnitsTab /></AdminSection>
+  return <AdminSection artwork="units" eyebrow="CATÁLOGO MAESTRO" title="Unidades" description="Definí las unidades compatibles con cantidades e ingredientes."><UnitsTab /></AdminSection>
 }
 
 export function AdminUsersPage() {
-  return <AdminSection eyebrow="ADMINISTRACIÓN" title="Usuarios" description="Administrá las cuentas de usuario de la aplicación."><UsersTab /></AdminSection>
+  return <AdminSection artwork="users" eyebrow="ADMINISTRACIÓN" title="Usuarios" description="Administrá las cuentas de usuario de la aplicación."><UsersTab /></AdminSection>
 }
 
 export function AdminAuditPage() {
-  return <AdminSection eyebrow="SEGURIDAD" title="Historial administrativo" description="Consultá quién realizó cambios importantes y cuándo."><AdminAuditTab /></AdminSection>
+  return <AdminSection artwork="audit" eyebrow="SEGURIDAD" title="Historial administrativo" description="Consultá quién realizó cambios importantes y cuándo."><AdminAuditTab /></AdminSection>
 }
 
 export function AdminNutritionPage() {
-  return <AdminSection eyebrow="CONFIGURACIÓN" title="Nutrición" description="Ajustá los parámetros usados para estimar necesidades nutricionales."><NutritionTab /></AdminSection>
+  return <AdminSection artwork="nutrition" eyebrow="CONFIGURACIÓN" title="Nutrición" description="Ajustá los parámetros usados para estimar necesidades nutricionales."><NutritionTab /></AdminSection>
 }
 
 function OverviewTab() {

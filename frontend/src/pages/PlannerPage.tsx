@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { scrollBehavior } from '../components/scrollToTop'
 import { useEffect, useRef, useState } from 'react'
@@ -150,17 +151,16 @@ export function PlannerPage() {
   }
 
   return <div className="page planner-page">
-    <header className="page-heading">
-      <div>
-        <p className="eyebrow">ORGANIZÁ TUS COMIDAS</p>
-        <h1>Planificación semanal</h1>
-        <p className="page-lead">Asigná recetas de lunes a domingo para desayuno, almuerzo, merienda y cena. Cada semana se guarda por separado.</p>
-      </div>
-      <div className="planner-head-actions">
+    <PageHeader
+      artwork="planner"
+      eyebrow="ORGANIZÁ TUS COMIDAS"
+      title="Planificación semanal"
+      description="Asigná recetas de lunes a domingo para desayuno, almuerzo, merienda y cena. Cada semana se guarda por separado."
+      actions={<div className="planner-head-actions">
         <button className="button button-primary" disabled={loading || loadFailed || saving} onClick={sendWeekToShopping} type="button">Generar compras de esta semana</button>
         <Link className="button button-quiet" to="/recipes">Explorar recetas</Link>
-      </div>
-    </header>
+      </div>}
+    />
     <section aria-labelledby="planner-week-title" className="planner-calendar">
       <div className="planner-toolbar">
         <div className="planner-week-summary">

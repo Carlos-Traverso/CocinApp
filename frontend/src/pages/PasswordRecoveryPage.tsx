@@ -1,6 +1,7 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { ArrowLeft, ArrowRight, CheckCircle2, KeyRound, MailCheck } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BrandLogo } from '../components/BrandLogo'
 import { getPasswordRecoveryIdentity, supabase } from '../shared/data/supabaseClient'
@@ -32,15 +33,11 @@ export function RequestPasswordRecoveryPage() {
   }
 
   return <RecoveryLayout>
-    <p className="eyebrow">RECUPERAR ACCESO</p>
     {sent ? <>
-      <span className="recovery-success-icon"><MailCheck aria-hidden="true" size={24} /></span>
-      <h1>Revisá tu correo</h1>
-      <p className="field-help">Si existe una cuenta asociada a <strong>{email.trim()}</strong>, vas a recibir un enlace para crear una contraseña nueva. Revisá también la carpeta de spam.</p>
+      <PageHeader artwork="recovery" compact eyebrow="RECUPERAR ACCESO" title="Revisá tu correo" description={<>Si existe una cuenta asociada a <strong>{email.trim()}</strong>, vas a recibir un enlace para crear una contraseña nueva. Revisá también la carpeta de spam.</>} />
       <Link className="button button-primary button-wide" to="/">Volver al inicio <ArrowRight size={16} /></Link>
     </> : <>
-      <h1>¿Olvidaste tu contraseña?</h1>
-      <p className="field-help">Ingresá el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva.</p>
+      <PageHeader artwork="recovery" compact eyebrow="RECUPERAR ACCESO" title="¿Olvidaste tu contraseña?" description="Ingresá el correo de tu cuenta y te enviaremos un enlace para elegir una contraseña nueva." />
       <form className="access-form recovery-form" noValidate onSubmit={(event) => void submit(event)}>
         {error && <p className="form-message error" role="alert">{error}</p>}
         <label className="field"><span>Correo electrónico</span><input autoComplete="email" maxLength={254} onChange={(event) => setEmail(event.currentTarget.value)} required type="email" value={email} /></label>
@@ -119,24 +116,19 @@ export function ResetPasswordPage() {
   }
 
   return <RecoveryLayout>
-    <p className="eyebrow">SEGURIDAD DE TU CUENTA</p>
     {checking ? <LoadingScreen message="Validando enlace…" variant="section" />
       : complete ? <>
-        <span className="recovery-success-icon"><CheckCircle2 aria-hidden="true" size={24} /></span>
-        <h1>Contraseña actualizada</h1>
-        <p className="field-help">Tu cuenta ya tiene una contraseña nueva.</p>
+        <PageHeader artwork="reset" compact eyebrow="SEGURIDAD DE TU CUENTA" title="Contraseña actualizada" description="Tu cuenta ya tiene una contraseña nueva." />
         <Link className="button button-primary button-wide" to="/">Ir a CocinAPP <ArrowRight size={16} /></Link>
       </>
       : !authorized ? <>
-        <h1>El enlace no está disponible</h1>
+        <PageHeader artwork="reset" compact eyebrow="SEGURIDAD DE TU CUENTA" title="El enlace no está disponible" description="Solicitá un enlace nuevo para restablecer tu contraseña." />
         <p className="form-message error" role="alert">{error || 'Abrí el enlace de recuperación que recibiste por correo.'}</p>
         <Link className="button button-primary button-wide recovery-action-link" to="/recuperar-contrasena">Solicitar otro enlace <ArrowRight size={16} /></Link>
         <Link className="recovery-back-link" to="/">Volver al inicio de sesión</Link>
       </>
       : <>
-        <span className="recovery-success-icon"><KeyRound aria-hidden="true" size={23} /></span>
-        <h1>Elegí una contraseña nueva</h1>
-        <p className="field-help">Usá al menos 8 caracteres. Después vas a entrar a CocinAPP con esa contraseña.</p>
+        <PageHeader artwork="reset" compact eyebrow="SEGURIDAD DE TU CUENTA" title="Elegí una contraseña nueva" description="Usá al menos 8 caracteres. Después vas a entrar a CocinAPP con esa contraseña." />
         <form className="access-form recovery-form" noValidate onSubmit={(event) => void submit(event)}>
           {error && <p className="form-message error" role="alert">{error}</p>}
           <label className="field"><span>Nueva contraseña</span><input autoComplete="new-password" maxLength={72} minLength={8} onChange={(event) => setPassword(event.currentTarget.value)} required type="password" value={password} /></label>

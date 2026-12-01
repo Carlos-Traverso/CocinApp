@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { FilterSelect } from '../components/FilterSelect'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
@@ -156,13 +157,16 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
 
   return <div className="page recipes-page">
     <section aria-labelledby="recipe-catalog-title" className="recipe-catalog recipe-catalog-primary" id="recipe-catalog">
-      <div className="recipe-catalog-heading">
-        <h1 id="recipe-catalog-title">{favoritesOnly ? 'Todas tus favoritas' : 'Explorá el catálogo'}</h1>
-        {!favoritesOnly && <div>
-          {currentResult?.status === 'ready' && <p aria-live="polite" className="recipe-result-count">{visibleMatches.length} de {candidateCount} recetas</p>}
-          <SearchFeedback resultCount={visibleMatches.length} status={failed ? 'error' : loading && search.status !== 'empty' ? 'waiting' : search.status} />
-        </div>}
-      </div>
+      <PageHeader
+        artwork={favoritesOnly ? 'favorites' : 'recipes'}
+        title={favoritesOnly ? 'Todas tus favoritas' : 'Explorá el catálogo'}
+        titleId="recipe-catalog-title"
+        description={favoritesOnly ? 'Volvé a encontrar las recetas que guardaste para cocinar más adelante.' : 'Encontrá recetas según tus gustos y los ingredientes que tenés.'}
+      />
+      {!favoritesOnly && <div className="recipe-catalog-feedback">
+        {currentResult?.status === 'ready' && <p aria-live="polite" className="recipe-result-count">{visibleMatches.length} de {candidateCount} recetas</p>}
+        <SearchFeedback resultCount={visibleMatches.length} status={failed ? 'error' : loading && search.status !== 'empty' ? 'waiting' : search.status} />
+      </div>}
       <div aria-label="Filtros de recetas" className="recipe-controls with-search">
         <label className="field"><span>Buscar receta o ingrediente</span><span className="pantry-search-input"><Search aria-hidden="true" size={17} /><input onChange={(event) => updateFilters({ ...filters, search: event.currentTarget.value })} placeholder="Ej.: quinoa, calabaza" type="search" value={filters.search} /></span></label>
         <FilterSelect label="Categoría" onChange={(category) => updateFilters((current) => ({ ...current, category }))} options={[{ value: '', label: 'Todas' }, ...meals.map((meal) => ({ value: meal, label: meal }))]} value={filters.category} />

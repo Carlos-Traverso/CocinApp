@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, Droplets, Dumbbell, Info, Le
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { BrandLogo } from '../components/BrandLogo'
 import { FilterSelect } from '../components/FilterSelect'
+import { PageHeader } from '../components/PageHeader'
 import { calculateAge, type ActivityLevel, type DietaryPreference, type Goal, type MetabolicSex, type ProfileDraft } from '../features/profile/domain/profile'
 import './OnboardingPage.css'
 
@@ -143,10 +144,7 @@ export function OnboardingPage({ initialProfile, onComplete }: OnboardingPagePro
               </li>)}
             </ol>
 
-            <div className="onboarding-heading">
-              <h1 ref={heading} tabIndex={-1}>{currentStep.title}</h1>
-              <p>{currentStep.description}</p>
-            </div>
+            <PageHeader artwork="onboarding" compact title={currentStep.title} titleRef={heading} description={currentStep.description} />
 
             {step === 0 && <fieldset aria-label="Datos personales" className="onboarding-fieldset" disabled={saving}>
               <label className="onboarding-field">

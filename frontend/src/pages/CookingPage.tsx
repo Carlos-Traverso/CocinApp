@@ -1,6 +1,7 @@
 import { writeFailureMessage } from '../shared/data/writeFailure'
 import { ErrorScreen } from '../app/ErrorScreen'
 import { LoadingScreen } from '../components/LoadingScreen'
+import { HeaderArtwork } from '../components/PageHeader'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, Clock3, CookingPot, Lightbulb, Minus, Plus, Thermometer, UtensilsCrossed, X } from 'lucide-react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
@@ -239,14 +240,22 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
   }
 
   return <div className="cooking-page">
-    <header className="cooking-header"><button aria-label="Salir del modo cocina" className="cooking-icon-button" disabled={persistingProgress || saving} onClick={leave} type="button"><X size={23} /></button><div><span>COCINANDO</span><strong>{recipe.name}</strong><p aria-live="polite" className="eyebrow cooking-current-step">PASO {currentStep} DE {stepCount}</p></div><span aria-hidden="true" className="cooking-header-spacer" /></header>
+    <header className="cooking-header">
+      <button aria-label="Salir del modo cocina" className="cooking-icon-button" disabled={persistingProgress || saving} onClick={leave} type="button"><X size={23} /></button>
+      <div>
+        <p className="page-header-eyebrow">Modo cocina</p>
+        <h1>{recipe.name}</h1>
+        <p aria-live="polite" className="cooking-current-step">Paso {currentStep} de {stepCount}</p>
+      </div>
+      <HeaderArtwork illustration="cooking" />
+    </header>
     <div aria-label="Progreso de la receta" aria-valuetext={`Paso ${currentStep} de ${stepCount}`} className="cooking-progress" role="progressbar" aria-valuemax={stepCount} aria-valuemin={0} aria-valuenow={currentStep}><div style={{ width: `${currentStep / stepCount * 100}%` }} /></div>
     <div className="cooking-content" ref={contentRef} role="region" aria-label="Instrucciones e ingredientes" tabIndex={0}>
     <main className="cooking-main">
       <section aria-labelledby="cooking-step-title" className="cooking-step">
         {resumeMessage && <p className="cooking-resumed" role="status">{resumeMessage}</p>}
         <div className="cooking-step-symbol"><CookingPot size={35} aria-hidden="true" /></div>
-        <h1 id="cooking-step-title">{recipe.steps[session.stepIndex]}</h1>
+        <h2 id="cooking-step-title">{recipe.steps[session.stepIndex]}</h2>
         {session.completed.includes(session.stepIndex) && <p className="cooking-step-status"><Check size={17} aria-hidden="true" /> Paso completado</p>}
         {guidance.specialInstructions && <p className="cooking-special-instruction">{guidance.specialInstructions}</p>}
         <div className="cooking-guidance-grid">

@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { KeyRound, PencilLine, Save, LogOut } from 'lucide-react'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
@@ -115,16 +116,19 @@ export function ProfilePage() {
   }
 
   return <div className="page profile-page">
-    <header className="page-heading">
-      <div><p className="eyebrow">CONFIGURACIÓN PERSONAL</p><h1>Mi perfil y preferencias</h1><p className="page-lead">Actualizá tus datos para que CocinAPP pueda priorizar recetas más útiles para vos.</p></div>
-      <div className="profile-head-actions" aria-label="Acciones de perfil">
+    <PageHeader
+      artwork="profile"
+      eyebrow="CONFIGURACIÓN PERSONAL"
+      title="Mi perfil y preferencias"
+      description="Actualizá tus datos para que CocinAPP pueda priorizar recetas más útiles para vos."
+      actions={<div className="profile-head-actions" aria-label="Acciones de perfil">
         {profileHeaderActions.map((action) => {
           if (action.id === 'recipes') return <Link className="button button-quiet" key={action.id} to={action.href}><PencilLine aria-hidden="true" size={17} /> {action.label}</Link>
           if (action.id === 'password') return <button aria-haspopup="dialog" className="button button-quiet" disabled={loggingOut} key={action.id} onClick={() => { setPasswordChanged(false); setChangingPassword(true) }} type="button"><KeyRound aria-hidden="true" size={17} /> {action.label}</button>
           return <button className="button button-signout" disabled={loggingOut} key={action.id} onClick={() => void logout()} type="button"><LogOut aria-hidden="true" size={17} /> {loggingOut ? 'Cerrando…' : action.label}</button>
         })}
-      </div>
-    </header>
+      </div>}
+    />
     <div role="status">{passwordChanged && <p className="form-message success">Cambiaste tu contraseña correctamente.</p>}</div>
     {changingPassword && <ChangePasswordDialog
       onClose={() => setChangingPassword(false)}

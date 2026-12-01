@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { useEffect, useState } from 'react'
 import { Clock3, History, PackageCheck, SunMedium } from 'lucide-react'
@@ -56,6 +57,11 @@ export function HomePage() {
   const plannedMeals = getPlannedMealsForDate(data.plannedMeals, date)
 
   return <div className="page dashboard-page dashboard-focus-page">
+    <PageHeader
+      artwork="dashboard"
+      title="Mi cocina"
+      description="Consultá el plan de hoy y encontrá ideas para tu próxima comida."
+    />
     <div className="dashboard-highlight-layout">
       <div className="dashboard-highlight-grid">
         <TodayPlanSection activeRecipeIds={new Set(data.recipes.map((recipe) => recipe.id))} knownRecipes={data.knownRecipes} plannedMeals={plannedMeals} />

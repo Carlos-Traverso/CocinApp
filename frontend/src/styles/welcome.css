@@ -193,6 +193,10 @@ html:has(.welcome-terms-dialog[open]) {
 .welcome-intro {
   grid-area: intro;
   align-self: end;
+  border: 1px solid #eaf3ec40;
+  border-radius: 12px;
+  background: #193c2ceb;
+  padding: clamp(14px, 2.1vw, 25px);
   color: #fbfaf6;
 }
 

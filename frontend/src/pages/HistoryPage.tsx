@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, BookOpen, CookingPot, Trash2 } from 'lucide-react'
@@ -69,16 +70,15 @@ export function HistoryPage() {
   }
 
   return <div className="page history-page">
-    <header className="page-heading">
-      <div>
-        <Link className="back-link" to="/recipes"><ArrowLeft size={16} aria-hidden="true" /> Recetas</Link>
-        <h1>Historial de preparaciones</h1>
-        <p className="page-lead">{isRelationalCookingEnabled ? 'Recetas que cocinaste con tu cuenta.' : 'Tus preparaciones guardadas.'}</p>
-      </div>
-      {history.length > 0 && <button className="button button-quiet" onClick={() => void clear()} type="button">
+    <PageHeader
+      artwork="history"
+      eyebrow={<Link className="back-link" to="/recipes"><ArrowLeft size={16} aria-hidden="true" /> Recetas</Link>}
+      title="Historial de preparaciones"
+      description={isRelationalCookingEnabled ? 'Recetas que cocinaste con tu cuenta.' : 'Tus preparaciones guardadas.'}
+      actions={history.length > 0 && <button className="button button-quiet" onClick={() => void clear()} type="button">
         <Trash2 size={17} aria-hidden="true" /> Limpiar historial
       </button>}
-    </header>
+    />
 
     {loading ? <LoadingScreen message="Cargando historial…" variant="section" /> : loadFailed ? <section className="pantry-empty">
       <h2>No se pudo cargar el historial</h2>
