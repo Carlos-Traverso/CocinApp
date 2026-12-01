@@ -1,121 +1,92 @@
-/* Landing-inspired palette, scoped to the signed-in user experience. */
+/* Warm landing neutrals with the app's original, restrained green accents. */
 .app-shell:not(.admin-shell),
 .cooking-page {
-  --user-forest: #102b20;
   --user-cream: #fbfaf6;
-  --user-gold: #d6a31c;
+  --user-sage: #edf2e9;
+  --user-border: #e2e7dc;
 }
 
 body:has(:is(.app-shell:not(.admin-shell), .cooking-page))::before {
   background:
-    radial-gradient(ellipse at 100% 0, #296b4a80, transparent 62%),
-    radial-gradient(ellipse at 35% 100%, #d6a31c12, transparent 55%),
-    #102b20;
+    radial-gradient(ellipse at var(--canvas-origin), #e8eee180, transparent 64%),
+    #f7f7f2;
 }
 
 .app-sidebar {
-  border-color: #eaf3ec26;
-  background: var(--user-forest);
-  color: var(--user-cream);
+  border-color: var(--user-border);
+  background: var(--user-cream);
 }
 
+.app-sidebar .sidebar-label { color: #737e6e; }
+
 .app-sidebar .nav-link {
-  color: #eaf3ec;
+  color: #586451;
   transition: background-color .16s ease, color .16s ease;
 }
 
 .app-sidebar .nav-link:hover {
-  background: #eaf3ec14;
-  color: var(--user-cream);
+  background: #f0f3eb;
+  color: var(--green-dark);
 }
 
 .app-sidebar .nav-link.active {
-  background: var(--user-cream);
-  color: var(--user-forest);
-  box-shadow: inset 3px 0 var(--user-gold);
+  background: #e5eddc;
+  color: var(--green-dark);
+  box-shadow: inset 3px 0 #7b9662;
 }
 
-.app-sidebar :is(a, button):focus-visible,
-.app-shell > .main-content > .mobile-brand:focus-visible {
-  outline-color: var(--user-gold);
-}
-
-.app-sidebar .sidebar-label { color: #b7cbbb; }
-.app-sidebar-profile { border-color: #eaf3ec26; }
+.app-sidebar-profile { border-color: var(--user-border); }
 
 .app-sidebar-logout {
-  border-color: #eaf3ec40;
+  border-color: var(--user-border);
   background: transparent;
-  color: #eaf3ec;
+  color: #626d5c;
 }
 
 .app-sidebar-logout:hover:not(:disabled) {
-  border-color: #eaf3ec80;
-  background: #eaf3ec14;
-  color: var(--user-cream);
+  border-color: #cbd7c0;
+  background: var(--user-sage);
+  color: var(--green-dark);
 }
 
 .app-shell > .main-content > .page,
 .cooking-page {
-  border-color: #eaf3ec59;
-  border-radius: 24px;
-  background: var(--user-cream);
-  box-shadow: 0 24px 60px #071a1433;
+  border-color: var(--user-border);
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 28px #354c2406;
 }
 
 @media (width > 760px) {
   .app-sidebar-header {
-    position: relative;
-    border-bottom: 1px solid #eaf3ec26;
+    border-bottom: 1px solid var(--user-border);
     border-radius: 0;
-    background: linear-gradient(145deg, #296b4a66, transparent);
+    background: var(--user-sage);
   }
 
-  .app-sidebar-header::after {
-    position: absolute;
-    inset: auto 28px -1px;
-    height: 3px;
-    background: linear-gradient(90deg, var(--user-gold), #296b4a);
-    content: '';
-  }
-
-  .app-sidebar-header .brand-logo-mark {
-    filter: brightness(0) invert(98%) sepia(6%) saturate(320%) hue-rotate(353deg);
-  }
-
-  .app-sidebar-header .brand-logo-name { color: var(--user-cream); }
-  .app-sidebar-tagline { color: #eaf3ec; }
+  .app-sidebar-tagline { color: #63745a; }
 }
 
 @media (max-width: 760px) {
   .app-shell:not(.admin-shell) > .sidebar {
-    border-color: #eaf3ec26;
-    box-shadow: 0 -8px 24px #071a142e;
+    border-color: var(--user-border);
+    box-shadow: 0 -4px 18px #354c2408;
   }
 
   .app-sidebar .mobile-navigation { background: transparent; }
 
   .app-sidebar .mobile-more-links {
-    border-color: #eaf3ec40;
-    background: var(--user-forest);
+    border-color: var(--user-border);
+    background: var(--user-cream);
   }
 
   .app-shell > .main-content > .mobile-brand {
-    background: var(--user-forest);
-    box-shadow: 0 1px 0 #eaf3ec26;
+    background: var(--user-cream);
+    box-shadow: 0 1px 0 var(--user-border);
   }
-
-  .mobile-brand .brand-logo-mark {
-    filter: brightness(0) invert(98%) sepia(6%) saturate(320%) hue-rotate(353deg);
-  }
-
-  .mobile-brand .brand-logo-name { color: var(--user-cream); }
-  .mobile-brand .brand-logo-subtitle,
-  .mobile-brand .brand-logo-subtitle::before,
-  .mobile-brand .brand-logo-subtitle::after { color: #eaf3ec; }
 
   .app-shell > .main-content > .page,
-  .cooking-page { border-radius: 18px; }
+  .cooking-page { border-radius: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
