@@ -1,0 +1,123 @@
+/* Landing-inspired palette, scoped to the signed-in user experience. */
+.app-shell:not(.admin-shell),
+.cooking-page {
+  --user-forest: #102b20;
+  --user-cream: #fbfaf6;
+  --user-gold: #d6a31c;
+}
+
+body:has(:is(.app-shell:not(.admin-shell), .cooking-page))::before {
+  background:
+    radial-gradient(ellipse at 100% 0, #296b4a80, transparent 62%),
+    radial-gradient(ellipse at 35% 100%, #d6a31c12, transparent 55%),
+    #102b20;
+}
+
+.app-sidebar {
+  border-color: #eaf3ec26;
+  background: var(--user-forest);
+  color: var(--user-cream);
+}
+
+.app-sidebar .nav-link {
+  color: #eaf3ec;
+  transition: background-color .16s ease, color .16s ease;
+}
+
+.app-sidebar .nav-link:hover {
+  background: #eaf3ec14;
+  color: var(--user-cream);
+}
+
+.app-sidebar .nav-link.active {
+  background: var(--user-cream);
+  color: var(--user-forest);
+  box-shadow: inset 3px 0 var(--user-gold);
+}
+
+.app-sidebar :is(a, button):focus-visible,
+.app-shell > .main-content > .mobile-brand:focus-visible {
+  outline-color: var(--user-gold);
+}
+
+.app-sidebar .sidebar-label { color: #b7cbbb; }
+.app-sidebar-profile { border-color: #eaf3ec26; }
+
+.app-sidebar-logout {
+  border-color: #eaf3ec40;
+  background: transparent;
+  color: #eaf3ec;
+}
+
+.app-sidebar-logout:hover:not(:disabled) {
+  border-color: #eaf3ec80;
+  background: #eaf3ec14;
+  color: var(--user-cream);
+}
+
+.app-shell > .main-content > .page,
+.cooking-page {
+  border-color: #eaf3ec59;
+  border-radius: 24px;
+  background: var(--user-cream);
+  box-shadow: 0 24px 60px #071a1433;
+}
+
+@media (width > 760px) {
+  .app-sidebar-header {
+    position: relative;
+    border-bottom: 1px solid #eaf3ec26;
+    border-radius: 0;
+    background: linear-gradient(145deg, #296b4a66, transparent);
+  }
+
+  .app-sidebar-header::after {
+    position: absolute;
+    inset: auto 28px -1px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--user-gold), #296b4a);
+    content: '';
+  }
+
+  .app-sidebar-header .brand-logo-mark {
+    filter: brightness(0) invert(98%) sepia(6%) saturate(320%) hue-rotate(353deg);
+  }
+
+  .app-sidebar-header .brand-logo-name { color: var(--user-cream); }
+  .app-sidebar-tagline { color: #eaf3ec; }
+}
+
+@media (max-width: 760px) {
+  .app-shell:not(.admin-shell) > .sidebar {
+    border-color: #eaf3ec26;
+    box-shadow: 0 -8px 24px #071a142e;
+  }
+
+  .app-sidebar .mobile-navigation { background: transparent; }
+
+  .app-sidebar .mobile-more-links {
+    border-color: #eaf3ec40;
+    background: var(--user-forest);
+  }
+
+  .app-shell > .main-content > .mobile-brand {
+    background: var(--user-forest);
+    box-shadow: 0 1px 0 #eaf3ec26;
+  }
+
+  .mobile-brand .brand-logo-mark {
+    filter: brightness(0) invert(98%) sepia(6%) saturate(320%) hue-rotate(353deg);
+  }
+
+  .mobile-brand .brand-logo-name { color: var(--user-cream); }
+  .mobile-brand .brand-logo-subtitle,
+  .mobile-brand .brand-logo-subtitle::before,
+  .mobile-brand .brand-logo-subtitle::after { color: #eaf3ec; }
+
+  .app-shell > .main-content > .page,
+  .cooking-page { border-radius: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-sidebar .nav-link { transition: none; }
+}
