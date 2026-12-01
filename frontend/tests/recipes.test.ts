@@ -3,7 +3,9 @@ import test from 'node:test'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { sampleRecipes } from '../src/mocks/recipes'
+import { ARGENTINE_RECIPES } from '../src/mocks/argentineRecipes'
 import { expandedRecipes } from '../src/mocks/expandedRecipes'
+import { advanceStep, createSession, getStepGuidance, remainingRecipeMinutes, startStepTimer } from '../src/features/cooking/domain/cooking'
 import { filterRecipes, getIngredientAvailability, getIngredientDeficits, getRecipeReadiness, matchesDietaryPreferences, parseRecipePortions } from '../src/features/recipes/domain/recipeRules'
 import { readFavoriteIds, writeFavoriteIds } from '../src/features/recipes/data/localFavoritesStore'
 import { discoverRecipes } from '../src/features/recipes/domain/recipeDiscovery'
@@ -40,11 +42,11 @@ test('ingredient availability checks quantity, unit and expiry', () => {
 })
 
 test('the seed provides a complete varied catalog and remains idempotent', () => {
-  assert.equal(recipeSeed.length, 42)
+  assert.equal(recipeSeed.length, 62)
   assert.deepEqual(new Set(recipeSeed.map((recipe) => recipe.category)), new Set(['Almuerzo', 'Cena', 'Desayuno', 'Merienda']))
   assert.equal(recipeSeed.every((recipe) => recipe.steps.length > 0 && recipe.ingredients.length > 0 && recipe.symbol), true)
-  assert.equal(mergeRecipeSeed(recipeSeed, []).length, 42)
-  assert.equal(mergeRecipeSeed(mergeRecipeSeed(recipeSeed, []), []).length, 42)
+  assert.equal(mergeRecipeSeed(recipeSeed, []).length, 62)
+  assert.equal(mergeRecipeSeed(mergeRecipeSeed(recipeSeed, []), []).length, 62)
 })
 
 test('every seeded recipe has a unique local WebP photograph and useful alternative text', () => {
@@ -59,7 +61,7 @@ test('every seeded recipe has a unique local WebP photograph and useful alternat
 
 test('catalog expansion adds five dishes per turn with combined dietary options', () => {
   assert.equal(expandedRecipes.length, 20)
-  assert.equal(new Set(recipeSeed.map((recipe) => recipe.id)).size, 42)
+  assert.equal(new Set(recipeSeed.map((recipe) => recipe.id)).size, 62)
   for (const category of ['Desayuno', 'Almuerzo', 'Merienda', 'Cena']) {
     assert.equal(expandedRecipes.filter((recipe) => recipe.category === category).length, 5, category)
     const compatible = filterRecipes(expandedRecipes, {
@@ -77,10 +79,45 @@ test('catalog expansion adds five dishes per turn with combined dietary options'
   }
 })
 
+test('the Argentine recipes expose complete cooking guidance and scaled step ingredients', () => {
+  assert.equal(ARGENTINE_RECIPES.length, 20)
+  for (const recipe of ARGENTINE_RECIPES) {
+    assert.ok(recipeSeed.includes(recipe), recipe.id)
+    assert.equal(recipe.stepMeta?.length, recipe.steps.length, recipe.id)
+    assert.equal(remainingRecipeMinutes(recipe, 0), recipe.minutes, recipe.id)
+    const ingredientTotals = new Map(recipe.ingredients.map((item) => [item.name, item.quantity]))
+    let session = createSession(recipe)
+
+    for (const [index, instruction] of recipe.steps.entries()) {
+      const guidance = getStepGuidance(recipe, index, recipe.portions)
+      const doubled = getStepGuidance(recipe, index, recipe.portions * 2)
+      assert.ok(instruction.trim(), recipe.id)
+      assert.ok(Number.isInteger(guidance.durationMinutes) && guidance.durationMinutes > 0 && guidance.durationMinutes <= 1440, recipe.id)
+      assert.ok(guidance.utensils.length > 0, recipe.id)
+      assert.equal(guidance.nextStepPreview, recipe.steps[index + 1], recipe.id)
+
+      for (const [ingredientIndex, ingredient] of guidance.stepIngredients.entries()) {
+        const total = ingredientTotals.get(ingredient.name)
+        assert.ok(total !== undefined && ingredient.quantity > 0, `${recipe.id}: ${ingredient.name}`)
+        ingredientTotals.set(ingredient.name, total - ingredient.quantity)
+        assert.equal(doubled.stepIngredients[ingredientIndex].quantity, ingredient.quantity * 2, recipe.id)
+      }
+
+      session = startStepTimer(session, guidance.durationMinutes * 60_000, 0)
+      assert.equal(session.timer?.remainingMs, guidance.durationMinutes * 60_000, recipe.id)
+      session = advanceStep(session, recipe.steps.length)
+      assert.equal(session.timer, undefined)
+    }
+
+    assert.equal(session.completed.length, recipe.steps.length, recipe.id)
+    for (const [name, remaining] of ingredientTotals) assert.ok(Math.abs(remaining) < 1e-9, `${recipe.id}: ${name}`)
+  }
+})
+
 test('administrator records override a seed recipe without duplicating or losing new seed entries', () => {
   const override = { ...recipeSeed[0], name: 'Bowl personalizado' }
   const merged = mergeRecipeSeed(recipeSeed, [override])
-  assert.equal(merged.length, 42)
+  assert.equal(merged.length, 62)
   assert.equal(merged.find((recipe) => recipe.id === override.id)?.name, 'Bowl personalizado')
   assert.equal(merged.some((recipe) => recipe.id === 'roasted-vegetable-soup'), true)
 })
@@ -98,7 +135,7 @@ test('expanded recipes remain available when adopted into the administrator cata
 })
 
 test('recipe filters combine text, category, time, difficulty and pantry availability', () => {
-  assert.deepEqual(filterRecipes(sampleRecipes, { search: 'CALABAZA', category: '', maxMinutes: null, difficulty: '', pantryOnly: false }, pantry, today).map((item) => item.id), ['pumpkin-pasta', 'roasted-vegetable-soup', 'chicken-pumpkin-traybake'])
+  assert.deepEqual(filterRecipes(sampleRecipes, { search: 'CALABAZA', category: '', maxMinutes: null, difficulty: '', pantryOnly: false }, pantry, today).map((item) => item.id), ['pumpkin-pasta', 'roasted-vegetable-soup', 'chicken-pumpkin-traybake', 'locro-criollo', 'carbonada-criolla', 'humita-en-olla'])
   const quickLunches = filterRecipes(sampleRecipes, { search: '', category: 'Almuerzo', maxMinutes: 25, difficulty: 'Fácil', pantryOnly: false }, pantry, today)
   for (const id of ['chickpea-salad', 'caprese-sandwich', 'tuna-rice-salad', 'vegetable-wrap', 'white-bean-salad']) assert.ok(quickLunches.some((recipe) => recipe.id === id), id)
   assert.ok(quickLunches.every((recipe) => recipe.minutes <= 25 && recipe.difficulty === 'Fácil'))

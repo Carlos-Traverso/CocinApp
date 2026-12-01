@@ -8,7 +8,24 @@ import type { Recipe } from '../src/features/recipes/domain/Recipe.ts'
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const outputDirectory = resolve(root, 'backend/supabase/seeds')
 const jiti = createJiti(import.meta.url)
-const { expandedRecipes } = await jiti.import<{ expandedRecipes: Recipe[] }>('../src/mocks/expandedRecipes.ts')
+const args = process.argv.slice(2)
+const argentina = args[0] === '--argentina'
+if (args.length > 1 || (args.length === 1 && !argentina)) throw new Error('Uso: build-recipe-expansion-sql.ts [--argentina]')
+
+const batch = argentina ? {
+  sourceFile: 'argentineRecipes.ts',
+  exportName: 'ARGENTINE_RECIPES',
+  filename: 'recipe_expansion_argentina_v5',
+  key: 'recipe-expansion-argentina-v5',
+} : {
+  sourceFile: 'expandedRecipes.ts',
+  exportName: 'expandedRecipes',
+  filename: 'recipe_expansion_v4',
+  key: 'recipe-expansion-v4',
+}
+const recipeModule = await jiti.import<Record<string, Recipe[]>>(`../src/mocks/${batch.sourceFile}`)
+const recipes = recipeModule[batch.exportName]
+if (!Array.isArray(recipes)) throw new Error(`Falta ${batch.exportName} en ${batch.sourceFile}.`)
 const { inferIngredientCategory } = await jiti.import<{ inferIngredientCategory(name: string): string | undefined }>('../src/features/admin/domain/ingredientCategory.ts')
 
 const namespace = Buffer.from('f7d5b8c1a6e34a60a1c4f5913027d8af', 'hex')
@@ -49,19 +66,22 @@ function ingredientCategory(name: string, explicit: string | undefined): string 
   return category
 }
 
-if (expandedRecipes.length !== 20) throw new Error(`Se esperaban 20 recetas y se recibieron ${expandedRecipes.length}.`)
-if (new Set(expandedRecipes.map((recipe) => recipe.id)).size !== expandedRecipes.length) throw new Error('Hay ids repetidos en el lote de recetas.')
-if (new Set(expandedRecipes.map((recipe) => normalize(recipe.name))).size !== expandedRecipes.length) throw new Error('Hay títulos normalizados repetidos en el lote de recetas.')
+if (recipes.length !== 20) throw new Error(`Se esperaban 20 recetas y se recibieron ${recipes.length}.`)
+if (new Set(recipes.map((recipe) => recipe.id)).size !== recipes.length) throw new Error('Hay ids repetidos en el lote de recetas.')
+if (new Set(recipes.map((recipe) => normalize(recipe.name))).size !== recipes.length) throw new Error('Hay títulos normalizados repetidos en el lote de recetas.')
 
 const categories = new Map<string, { id: string; name: string; normalized: string }>()
 const ingredientMap = new Map<string, { name: string; normalized: string; category: string; unit: keyof typeof baseUnits }>()
 const requiredUnits = new Set<keyof typeof baseUnits>()
-for (const recipe of expandedRecipes) {
+for (const recipe of recipes) {
   if (!recipe.id || !recipe.image || recipe.image !== `/assets/recipes/${recipe.id}.webp` || !recipe.imageAlt?.trim()) {
     throw new Error(`ID o referencia de imagen inválida: ${recipe.id}`)
   }
   if (!recipe.ingredients.length || !recipe.steps.length || recipe.stepMeta && recipe.stepMeta.length > recipe.steps.length) {
     throw new Error(`Receta incompleta: ${recipe.id}`)
+  }
+  if (argentina && recipe.stepMeta?.length !== recipe.steps.length) {
+    throw new Error(`Faltan metadatos del Modo Cocina: ${recipe.id}`)
   }
   if (new Set(recipe.mealShifts ?? []).size !== (recipe.mealShifts?.length ?? 0)
     || !(recipe.mealShifts?.length ? recipe.mealShifts : [recipe.category]).every((shift) => shifts[shift])) {
@@ -79,40 +99,59 @@ for (const recipe of expandedRecipes) {
       throw new Error(`Mapeo inconsistente para ingrediente ${item.name}: categoría/unidad distintas.`)
     }
     ingredientMap.set(normalized, { name: previous?.name ?? item.name, normalized, category, unit })
-    categories.set(normalize(category), { id: stableUuid(`recipe-expansion-v4:category:${normalize(category)}`), name: category, normalized: normalize(category) })
+    categories.set(normalize(category), { id: stableUuid(`${batch.key}:category:${normalize(category)}`), name: category, normalized: normalize(category) })
   }
+  const linkedIngredients = new Set<string>()
   for (const [index, step] of recipe.steps.entries()) {
     if (!step.trim() || step.length > 5000) throw new Error(`Instrucción fuera de rango: ${recipe.id}, paso ${index + 1}`)
     const meta = recipe.stepMeta?.[index]
-    if (meta && (meta.durationMinutes ?? meta.minutes ?? 0) > 1440) throw new Error(`Duración de paso fuera de rango: ${recipe.id}, paso ${index + 1}`)
+    const duration = meta?.durationMinutes ?? meta?.minutes
+    if (argentina && (duration === undefined || !Number.isInteger(duration) || duration <= 0
+      || !meta?.utensils?.length || meta.utensils.some((utensil) => !utensil.trim()))) {
+      throw new Error(`Faltan una duración válida o utensilios: ${recipe.id}, paso ${index + 1}`)
+    }
+    if ((duration ?? 0) > 1440) throw new Error(`Duración de paso fuera de rango: ${recipe.id}, paso ${index + 1}`)
+    const stepIngredientNames = new Set<string>()
     for (const ref of meta?.stepIngredients ?? []) {
-      if (!recipe.ingredients.some((line) => normalize(line.name) === normalize(ref.name) && line.unit === ref.unit)) {
+      const name = normalize(ref.name)
+      const matches = recipe.ingredients.filter((line) => normalize(line.name) === name && line.unit === ref.unit)
+      if (!matches.length) {
         throw new Error(`Ingrediente de paso sin línea general equivalente: ${recipe.id}, ${ref.name}/${ref.unit}`)
       }
+      if (argentina && (matches.length !== 1 || stepIngredientNames.has(name)
+        || !Number.isFinite(ref.quantity) || ref.quantity <= 0 || ref.quantity > matches[0]!.quantity)) {
+        throw new Error(`Ingrediente de paso ambiguo o con cantidad inválida: ${recipe.id}, paso ${index + 1}, ${ref.name}`)
+      }
+      stepIngredientNames.add(name)
+      linkedIngredients.add(name)
     }
+  }
+  if (argentina) {
+    const unlinked = recipe.ingredients.find((item) => !linkedIngredients.has(normalize(item.name)))
+    if (unlinked) throw new Error(`Ingrediente sin pasos asociados: ${recipe.id}, ${unlinked.name}`)
   }
 }
 
 const unitRows = [...requiredUnits].sort().map((abbr) => {
   const unit = baseUnits[abbr]
-  return [sql(stableUuid(`recipe-expansion-v4:unit:${abbr}`)), sql(abbr), sql(unit.name), sql(normalize(unit.name)), sql(unit.dimension)]
+  return [sql(stableUuid(`${batch.key}:unit:${abbr}`)), sql(abbr), sql(unit.name), sql(normalize(unit.name)), sql(unit.dimension)]
 })
 const categoryRows = [...categories.values()].sort((a, b) => a.normalized.localeCompare(b.normalized, 'es')).map((category) => [
-  sql(category.id), sql(`recipe-expansion-v4:category:${category.normalized}`), sql(category.name), sql(category.normalized),
+  sql(category.id), sql(`${batch.key}:category:${category.normalized}`), sql(category.name), sql(category.normalized),
 ])
 const ingredientRows = [...ingredientMap.values()].sort((a, b) => a.normalized.localeCompare(b.normalized, 'es')).map((ingredient) => [
-  sql(stableUuid(`recipe-expansion-v4:ingredient:${ingredient.normalized}`)), sql(`recipe-expansion-v4:ingredient:${ingredient.normalized}`),
+  sql(stableUuid(`${batch.key}:ingredient:${ingredient.normalized}`)), sql(`${batch.key}:ingredient:${ingredient.normalized}`),
   sql(ingredient.name), sql(ingredient.normalized), sql(ingredient.category), sql(ingredient.unit),
 ])
-const recipeRows = expandedRecipes.map((recipe) => [
-  sql(stableUuid(`recipe-expansion-v4:recipe:${recipe.id}`)), sql(recipe.id), sql(recipe.name), sql('CocinAPP'), sql(recipe.description),
+const recipeRows = recipes.map((recipe) => [
+  sql(stableUuid(`${batch.key}:recipe:${recipe.id}`)), sql(recipe.id), sql(recipe.name), sql('CocinAPP'), sql(recipe.description),
   sql(recipe.category), String(recipe.minutes), String(recipe.portions), sql(recipe.difficulty === 'Fácil' ? 'easy' : recipe.difficulty === 'Intermedia' ? 'intermediate' : 'advanced'),
   sql(recipe.symbol), sql(recipe.color), String(recipe.featured ?? false), sqlNullable(recipe.crossContaminationNote), sql(recipe.image!), sql(recipe.imageAlt!),
   jsonb(recipe.ingredients), jsonb(recipe.steps), jsonb(recipe.stepMeta ?? []), jsonb(recipe.mealShifts?.length ? recipe.mealShifts : [recipe.category]),
   jsonb((recipe.dietaryTags ?? []).map((tag) => tagKeys[tag])),
 ])
 
-const sourceSql = `-- Generated from frontend/src/mocks/expandedRecipes.ts. Do not edit by hand.
+const sourceSql = `-- Generated from frontend/src/mocks/${batch.sourceFile}. Do not edit by hand.
 -- Additive only: preserves unrelated rows and user edits; refuses mismatches.
 begin;
 set local lock_timeout = '5s';
@@ -181,7 +220,7 @@ begin
       where (select count(*) from public.unidades u where lower(u.abbreviation)=lower(n.abbreviation)) > 1
         or exists(select 1 from public.unidades u where lower(u.abbreviation)=lower(n.abbreviation) and (not u.active or u.is_deleted or u.dimension<>n.dimension or u.base_unit_id is not null))
         or exists(select 1 from public.unidades u where u.id=n.id and lower(u.abbreviation)<>lower(n.abbreviation))
-        or exists(select 1 from public.unidades u where u.legacy_id='recipe-expansion-v4:unit:'||n.abbreviation and lower(u.abbreviation)<>lower(n.abbreviation))
+        or exists(select 1 from public.unidades u where u.legacy_id='${batch.key}:unit:'||n.abbreviation and lower(u.abbreviation)<>lower(n.abbreviation))
         or exists(select 1 from public.unidades u where u.normalized_name=n.normalized_name and not u.is_deleted and lower(u.abbreviation)<>lower(n.abbreviation))
     union all
     select 'Ingrediente duplicado/inactivo/ID en conflicto: '||n.name from rx_needed_ingredients n
@@ -230,7 +269,7 @@ create temp table rx_ingredients_to_insert on commit drop as select * from rx_in
 insert into public.categorias(id,legacy_id,name,normalized_name,active,is_deleted,version)
 select id,legacy_id,name,normalized_name,true,false,1 from rx_categories_to_insert;
 insert into public.unidades(id,legacy_id,name,normalized_name,abbreviation,dimension,base_unit_id,equivalence_multiplier,active,is_deleted,version)
-select id,'recipe-expansion-v4:unit:'||abbreviation,name,normalized_name,abbreviation,dimension,null,null,true,false,1
+select id,'${batch.key}:unit:'||abbreviation,name,normalized_name,abbreviation,dimension,null,null,true,false,1
 from rx_units_to_insert;
 insert into public.ingredientes(id,legacy_id,name,normalized_name,category_id,base_unit_id,active,is_deleted,version)
 select m.id,m.legacy_id,m.name,m.normalized_name,c.id,u.id,true,false,1
@@ -365,14 +404,14 @@ select r.id,r.source_id,null,'official',r.title,r.author,r.description,r.categor
   'published',true,false,r.featured,r.symbol,r.color,r.cross_note,r.image_path,r.image_alt,1
 from rx_recipes_to_insert r;
 insert into public.ingredientes_receta(id,recipe_id,ingredient_id,quantity,unit_id,note,position)
-select md5('recipe-expansion-v4:recipe-line:'||e.recipe_id::text||':'||e.position)::uuid,e.recipe_id,e.ingredient_id,e.quantity,e.unit_id,e.note,e.position
+select md5('${batch.key}:recipe-line:'||e.recipe_id::text||':'||e.position)::uuid,e.recipe_id,e.ingredient_id,e.quantity,e.unit_id,e.note,e.position
 from rx_expected_ingredients e join rx_recipes_to_insert r on r.id=e.recipe_id;
 insert into public.pasos_receta(id,recipe_id,position,instruction,duration_minutes,temperature,tip,warning,utensils,special_instructions)
-select md5('recipe-expansion-v4:recipe-step:'||e.recipe_id::text||':'||e.position)::uuid,e.recipe_id,e.position,e.instruction,e.duration_minutes,e.temperature,e.tip,e.warning,e.utensils,e.special_instructions
+select md5('${batch.key}:recipe-step:'||e.recipe_id::text||':'||e.position)::uuid,e.recipe_id,e.position,e.instruction,e.duration_minutes,e.temperature,e.tip,e.warning,e.utensils,e.special_instructions
 from rx_expected_steps e join rx_recipes_to_insert r on r.id=e.recipe_id;
 insert into public.ingredientes_paso_receta(step_id,recipe_ingredient_id,quantity_override)
-select md5('recipe-expansion-v4:recipe-step:'||l.recipe_id::text||':'||l.step_position)::uuid,
-  md5('recipe-expansion-v4:recipe-line:'||l.recipe_id::text||':'||l.ingredient_position)::uuid,l.quantity_override
+select md5('${batch.key}:recipe-step:'||l.recipe_id::text||':'||l.step_position)::uuid,
+  md5('${batch.key}:recipe-line:'||l.recipe_id::text||':'||l.ingredient_position)::uuid,l.quantity_override
 from rx_expected_step_links l join rx_recipes_to_insert r on r.id=l.recipe_id;
 insert into public.turnos_comida_receta(recipe_id,meal_shift)
 select e.recipe_id,e.meal_shift from rx_expected_shifts e join rx_recipes_to_insert r on r.id=e.recipe_id;
@@ -382,13 +421,13 @@ join rx_recipes_to_insert r on r.id=e.recipe_id;
 
 -- Record the operator-driven catalog additions; actor_user_id is NULL for SQL Editor execution.
 insert into public.registro_auditoria(actor_user_id,action,details)
-select null::uuid,'catalog.category_saved',jsonb_build_object('entity_id',c.id,'version',1,'source','recipe-expansion-v4') from rx_categories_to_insert c
+select null::uuid,'catalog.category_saved',jsonb_build_object('entity_id',c.id,'version',1,'source','${batch.key}') from rx_categories_to_insert c
 union all
-select null::uuid,'catalog.unit_saved',jsonb_build_object('entity_id',u.id,'version',1,'source','recipe-expansion-v4') from rx_units_to_insert u
+select null::uuid,'catalog.unit_saved',jsonb_build_object('entity_id',u.id,'version',1,'source','${batch.key}') from rx_units_to_insert u
 union all
-select null::uuid,'catalog.ingredient_saved',jsonb_build_object('entity_id',i.id,'version',1,'source','recipe-expansion-v4') from rx_ingredients_to_insert i
+select null::uuid,'catalog.ingredient_saved',jsonb_build_object('entity_id',i.id,'version',1,'source','${batch.key}') from rx_ingredients_to_insert i
 union all
-select null::uuid,'catalog.recipe_saved',jsonb_build_object('entity_id',r.id,'version',1,'source','recipe-expansion-v4') from rx_recipes_to_insert r;
+select null::uuid,'catalog.recipe_saved',jsonb_build_object('entity_id',r.id,'version',1,'source','${batch.key}') from rx_recipes_to_insert r;
 
 do $$
 begin
@@ -432,9 +471,9 @@ union all select 'categories_inserted',count(*) from rx_categories_to_insert
 union all select 'units_inserted',count(*) from rx_units_to_insert;
 `
 
-for (const [filename, terminator] of [['recipe_expansion_v4.sql', 'commit'], ['recipe_expansion_v4_rehearsal.sql', 'rollback']] as const) {
+for (const [filename, terminator] of [[`${batch.filename}.sql`, 'commit'], [`${batch.filename}_rehearsal.sql`, 'rollback']] as const) {
   const target = resolve(outputDirectory, filename)
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, `${sourceSql}\n${terminator};\n`, 'utf8')
 }
-console.log(`Generated apply and rehearsal SQL for ${expandedRecipes.length} recipes in ${outputDirectory}`)
+console.log(`Generated apply and rehearsal SQL for ${recipes.length} recipes in ${outputDirectory}`)

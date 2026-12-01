@@ -1,4 +1,5 @@
 import type { Recipe } from '../features/recipes/domain/Recipe'
+import { ARGENTINE_RECIPES } from './argentineRecipes'
 import { expandedRecipes } from './expandedRecipes'
 
 const recipeDrafts = [
@@ -278,4 +279,4 @@ export const sampleRecipes = [...recipeDrafts.map((recipe) => {
     image: `/assets/recipes/${recipe.id}.webp`,
     imageAlt: recipeImageAlts[recipe.id],
   }
-}), ...expandedRecipes] satisfies Recipe[]
+}), ...expandedRecipes, ...ARGENTINE_RECIPES] satisfies Recipe[]

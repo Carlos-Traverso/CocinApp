@@ -1,5 +1,21 @@
 # Catálogo ampliado de recetas
 
+## Lote argentino v5
+
+El lote agrega 20 recetas argentinas al catálogo local y al esquema relacional. El generador toma los datos de [`argentineRecipes.ts`](../frontend/src/mocks/argentineRecipes.ts), incluidas las porciones, las instrucciones, las duraciones y los utensilios por paso, las cantidades de ingredientes por paso, las temperaturas y las indicaciones de cocción. Cada receta tiene su imagen WebP en `frontend/public/assets/recipes/`.
+
+1. En el SQL Editor del proyecto Supabase, ejecutá el [ensayo argentino](../backend/supabase/seeds/recipe_expansion_argentina_v5_rehearsal.sql) completo. Si el editor muestra la opción de RLS para tablas temporales, elegí **Run without RLS**. El ensayo termina en `ROLLBACK`.
+2. Si el ensayo devuelve `PASS` y los conteos esperados, ejecutá el [SQL de aplicación](../backend/supabase/seeds/recipe_expansion_argentina_v5.sql) completo. Su `COMMIT` persiste el lote. Al repetirlo con el contenido intacto, debe devolver cero altas. Si detecta una colisión con una receta existente o una referencia incompatible, el lote se revierte.
+3. Publicá el frontend con las 20 imágenes. La base guarda las rutas relativas que sirven los archivos del frontend.
+
+Desde `frontend/`, regenerá ambos archivos SQL con `node --import jiti/register scripts/build-recipe-expansion-sql.ts --argentina`. Desde la raíz del proyecto, el ensayo automatizado se ejecuta con `./backend/supabase/tests/run_recipe_expansion_local.ps1 -Argentina` y usa un PostgreSQL 18 aislado.
+
+**Validación local PASS.** PostgreSQL 18 comprobó el rollback del ensayo, el fallo atómico ante una colisión de título y la aplicación idempotente sobre el lote v4. Una cuenta autenticada simulada abrió las 20 recetas por sus slugs, inició el temporizador, marcó todos los pasos y finalizó cada sesión de cocina.
+
+La aplicación permanente en Supabase y el despliegue del frontend quedan pendientes.
+
+## Lote anterior v4
+
 El lote agrega las 20 recetas de `frontend/src/mocks/expandedRecipes.ts` al catálogo relacional. Los archivos SQL son independientes de `backfill/`: no leen, regeneran ni reemplazan el histórico `recipe_seed_v3.json` ni los catálogos JSON antiguos.
 
 - Aplicación permanente: [`recipe_expansion_v4.sql`](../backend/supabase/seeds/recipe_expansion_v4.sql), termina con `COMMIT`.
