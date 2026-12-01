@@ -110,18 +110,18 @@ export function WelcomePage() {
   return (
     <main className="welcome-page">
       <div className="welcome-layout">
-        <header className="welcome-hero" aria-labelledby="welcome-title">
+        <div className="welcome-hero">
           <picture>
             <source media="(max-width: 1024px)" srcSet="/assets/branding/cocinapp-hero-mobile.webp" />
             <img alt="" className="welcome-photo" fetchPriority="high" src="/assets/branding/cocinapp-hero.webp" />
           </picture>
-          <div className="welcome-brand">
+          <header className="welcome-brand">
             <BrandLogo subtitle="Cocina y Despensa" />
-          </div>
-          <div className="welcome-intro">
+          </header>
+          <section className="welcome-intro" aria-labelledby="welcome-title">
             <h1 id="welcome-title">Planeá tus comidas y aprovechá lo que ya tenés.</h1>
             <p>Organizá tu despensa, encontrá recetas y armá tu menú semanal.</p>
-          </div>
+          </section>
           {isDesktop ? (
             <button aria-haspopup="dialog" className="button welcome-access-link" onClick={() => { setMode('login'); accessDialog.current?.showModal() }} type="button">
               Acceder <ArrowRight aria-hidden="true" size={16} />
@@ -131,7 +131,7 @@ export function WelcomePage() {
               Acceder <ArrowDown aria-hidden="true" size={16} />
             </a>
           )}
-        </header>
+        </div>
         {isDesktop ? (
           <dialog
             aria-labelledby="access-form-title"
