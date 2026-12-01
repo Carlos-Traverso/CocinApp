@@ -1,92 +1,226 @@
-/* Warm landing neutrals with the app's original, restrained green accents. */
+/* The landing's forest, ivory, photography and serif type carried into the app. */
 .app-shell:not(.admin-shell),
 .cooking-page {
+  --user-forest: #102b20;
   --user-cream: #fbfaf6;
-  --user-sage: #edf2e9;
-  --user-border: #e2e7dc;
+  --user-sage: #eaf0e5;
+  --user-gold: #c5a363;
+  --green: #28533e;
+  --green-dark: #183b2b;
+  --green-soft: #eaf0e5;
+  --line: #e3e3d7;
 }
 
 body:has(:is(.app-shell:not(.admin-shell), .cooking-page))::before {
-  background:
-    radial-gradient(ellipse at var(--canvas-origin), #e8eee180, transparent 64%),
-    #f7f7f2;
+  background: radial-gradient(ellipse at 100% 0, #e9eddc80, transparent 60%), #f5f3eb;
+}
+
+.app-shell:not(.admin-shell) > .main-content > .page {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
 }
 
 .app-sidebar {
-  border-color: var(--user-border);
+  border-color: var(--line);
   background: var(--user-cream);
 }
 
-.app-sidebar .sidebar-label { color: #737e6e; }
+.app-sidebar .sidebar-label {
+  color: #777969;
+  font-size: 10px;
+  letter-spacing: .12em;
+}
 
 .app-sidebar .nav-link {
-  color: #586451;
+  color: #5f695a;
   transition: background-color .16s ease, color .16s ease;
 }
 
 .app-sidebar .nav-link:hover {
-  background: #f0f3eb;
-  color: var(--green-dark);
+  background: #eeeee3;
+  color: var(--user-forest);
 }
 
 .app-sidebar .nav-link.active {
-  background: #e5eddc;
-  color: var(--green-dark);
-  box-shadow: inset 3px 0 #7b9662;
+  background: var(--user-forest);
+  color: var(--user-cream);
+  box-shadow: 0 4px 10px #102b2012;
 }
 
-.app-sidebar-profile { border-color: var(--user-border); }
-
+.app-sidebar-profile { border-color: var(--line); }
 .app-sidebar-logout {
-  border-color: var(--user-border);
+  border-color: var(--line);
+  border-radius: 999px;
   background: transparent;
-  color: #626d5c;
+  color: #5f695a;
 }
-
 .app-sidebar-logout:hover:not(:disabled) {
-  border-color: #cbd7c0;
+  border-color: #b8c7af;
   background: var(--user-sage);
   color: var(--green-dark);
 }
 
-.app-shell > .main-content > .page,
-.cooking-page {
-  border-color: var(--user-border);
+/* Serif headlines and generous curves echo the welcome screen. */
+.app-shell:not(.admin-shell) .page-header,
+.app-shell:not(.admin-shell) .recipe-detail-header {
+  overflow: hidden;
+  border-color: #dce3d3;
+  border-radius: 24px;
+  background: #e7eddf;
+}
+.app-shell:not(.admin-shell) .page-header { padding-inline: clamp(20px, 3vw, 36px); }
+.app-shell:not(.admin-shell) .page-header-copy h1,
+.app-shell:not(.admin-shell) .recipe-detail-header h1 {
+  color: var(--user-forest);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(30px, 3.4vw, 46px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+}
+.app-shell:not(.admin-shell) .page-header-compact .page-header-copy h1 { font-size: clamp(26px, 3vw, 36px); }
+.app-shell:not(.admin-shell) .page-header-copy .page-lead { color: #56634e; line-height: 1.6; }
+.app-shell:not(.admin-shell) .page-header-eyebrow { letter-spacing: .1em; }
+
+.app-shell:not(.admin-shell) .button,
+.cooking-page .button { border-radius: 999px; }
+.app-shell:not(.admin-shell) .button-primary,
+.cooking-page .button-primary { background: var(--user-forest); }
+.app-shell:not(.admin-shell) .button-primary:hover,
+.cooking-page .button-primary:hover { background: #244b37; }
+.app-shell:not(.admin-shell) .button-quiet { border-color: #dedfd3; background: var(--user-cream); }
+.app-shell:not(.admin-shell) .button-quiet:hover { background: #eeeee3; }
+
+.app-shell:not(.admin-shell) :is(.surface, .recipe-card, .recipe-mini-card, .dashboard-today-card, .dashboard-recommendation, .planner-day) {
+  border-color: var(--line);
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 8px 28px #354c2406;
+  box-shadow: 0 4px 16px #102b2004;
+}
+.app-shell:not(.admin-shell) .recipe-card:hover { box-shadow: 0 12px 28px #102b2010; }
+.app-shell:not(.admin-shell) .recipe-body { padding: 20px; }
+.app-shell:not(.admin-shell) .field :is(input:not([type='checkbox'], [type='radio']), select, textarea),
+.app-shell:not(.admin-shell) .filter-select-trigger { border-radius: 10px; }
+.app-shell:not(.admin-shell) .recipe-dietary-filters {
+  border-color: var(--line);
+  border-radius: 16px;
+  background: #f0f0e6;
+}
+.app-shell:not(.admin-shell) .recipe-dietary-filters label { border-radius: 999px; }
+.app-shell:not(.admin-shell) .recipe-dietary-filters label:has(input:checked) {
+  border-color: #91a383;
+  background: #e3ebda;
+}
+.app-shell:not(.admin-shell) .dashboard-recommendation-featured { background: #eaf0e2; }
+.app-shell:not(.admin-shell) .dashboard-panel-section .section-header h2,
+.app-shell:not(.admin-shell) .dashboard-today-section .section-header h1,
+.app-shell:not(.admin-shell) .recipe-rail-heading h2 {
+  color: var(--user-forest);
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 25px;
+  font-weight: 500;
+  letter-spacing: -.025em;
 }
 
-@media (width > 760px) {
-  .app-sidebar-header {
-    border-bottom: 1px solid var(--user-border);
-    border-radius: 0;
-    background: var(--user-sage);
-  }
+/* Reuse the actual welcome photograph, rather than introducing another style. */
+.app-shell:not(.admin-shell) .dashboard-page > .page-header {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 232px;
+  border-color: #102b20;
+  background: var(--user-forest);
+  padding: clamp(26px, 4vw, 44px);
+}
+.app-shell:not(.admin-shell) .dashboard-page > .page-header::before,
+.app-shell:not(.admin-shell) .dashboard-page > .page-header::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: '';
+}
+.app-shell:not(.admin-shell) .dashboard-page > .page-header::before {
+  background: url('/assets/branding/cocinapp-hero.webp') center / cover;
+  transform: scaleX(-1);
+}
+.app-shell:not(.admin-shell) .dashboard-page > .page-header::after {
+  background: linear-gradient(90deg, #102b20 4%, #102b20ed 38%, #102b2033 76%);
+}
+.app-shell:not(.admin-shell) .dashboard-page > .page-header > .page-header-art { display: none; }
+.app-shell:not(.admin-shell) .dashboard-page > .page-header .page-header-copy { width: min(64%, 520px); padding: 0; }
+.app-shell:not(.admin-shell) .dashboard-page > .page-header h1 { color: var(--user-cream); font-size: clamp(38px, 4vw, 56px); }
+.app-shell:not(.admin-shell) .dashboard-page > .page-header .page-lead { color: #eaf3ec; }
+.app-shell:not(.admin-shell) .dashboard-page > .page-header .page-header-copy::before {
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-bottom: 18px;
+  background: var(--user-gold);
+  content: '';
+}
 
-  .app-sidebar-tagline { color: #63745a; }
+.cooking-page { border-radius: 24px; border-color: var(--line); }
+.cooking-page .cooking-header { background: #e7eddf; }
+.cooking-page .cooking-header h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 500; }
+
+@media (width > 760px) {
+  .app-shell:not(.admin-shell) .button,
+  .cooking-page .button { padding-inline: 18px; }
+  .app-sidebar {
+    inset: 16px auto 16px 16px;
+    width: 232px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: 0 8px 32px #102b2005;
+    scrollbar-width: thin;
+  }
+  .app-sidebar-header {
+    margin-bottom: 24px;
+    border-radius: 0 0 50% 50% / 0 0 12% 12%;
+    background:
+      linear-gradient(#102b2066, #102b20ed),
+      url('/assets/branding/cocinapp-hero.webp') right center / auto 220%;
+    padding-block: clamp(20px, 3.5vh, 30px);
+  }
+  .app-sidebar-header .brand-logo-mark {
+    filter: brightness(0) invert(98%) sepia(6%) saturate(320%) hue-rotate(353deg);
+  }
+  .app-sidebar-header .brand-logo-name { color: var(--user-cream); }
+  .app-sidebar-tagline { color: #eaf3ec; font-size: 11px; }
+  .app-sidebar .nav-link { border-radius: 999px; font-size: 13px; }
+  .app-shell:not(.admin-shell) > .main-content { padding: 32px clamp(24px, 4vw, 64px) 64px; }
 }
 
 @media (max-width: 760px) {
+  .app-shell:not(.admin-shell) > .main-content > .mobile-brand {
+    background: var(--user-cream);
+    box-shadow: 0 1px 0 var(--line);
+  }
   .app-shell:not(.admin-shell) > .sidebar {
-    border-color: var(--user-border);
-    box-shadow: 0 -4px 18px #354c2408;
+    background: var(--user-cream);
+    border-color: var(--line);
+    border-radius: 18px 18px 0 0;
+    box-shadow: 0 -4px 20px #102b2008;
   }
-
   .app-sidebar .mobile-navigation { background: transparent; }
-
+  .app-sidebar .mobile-navigation > .nav-link { border-radius: 14px; }
   .app-sidebar .mobile-more-links {
-    border-color: var(--user-border);
+    border-color: var(--line);
+    border-radius: 20px;
     background: var(--user-cream);
   }
-
-  .app-shell > .main-content > .mobile-brand {
-    background: var(--user-cream);
-    box-shadow: 0 1px 0 var(--user-border);
+  .app-sidebar .mobile-more-links .nav-link { border-radius: 12px; }
+  .app-shell:not(.admin-shell) .page-header,
+  .app-shell:not(.admin-shell) .recipe-detail-header { border-radius: 20px; }
+  .app-shell:not(.admin-shell) .page-header { padding-inline: 18px; }
+  .app-shell:not(.admin-shell) .page-header-copy h1 { font-size: clamp(29px, 7vw, 36px); }
+  .app-shell:not(.admin-shell) .dashboard-page > .page-header { min-height: 210px; padding: 26px; }
+  .app-shell:not(.admin-shell) .dashboard-page > .page-header::after {
+    background: linear-gradient(90deg, #102b20f5, #102b20c9 55%, #102b2059);
   }
-
-  .app-shell > .main-content > .page,
-  .cooking-page { border-radius: 14px; }
+  .app-shell:not(.admin-shell) .dashboard-page > .page-header .page-header-copy { width: 88%; }
+  .app-shell:not(.admin-shell) .dashboard-page > .page-header h1 { font-size: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
