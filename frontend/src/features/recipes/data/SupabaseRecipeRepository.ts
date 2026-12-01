@@ -173,9 +173,9 @@ export function createSupabaseRecipeRepository(deps: RecipeRepositoryDependencie
     async listKnown() { return known() },
     async getById(id, includeInactive = false) { const envelope = await read(id, includeInactive); return envelope?.recipe ? mapRecipe(envelope.recipe) : undefined },
     async match(_pantry, filters = {}, portions) { return discover(filters, portions) },
-    async getReadiness(id, _pantry, portions, includeInactive = false) {
+    async getReadiness(id, _pantry, portions, includeInactive = false, loadedRecipe) {
       const session = deps.captureSession()
-      const recipe = await this.getById(id, includeInactive)
+      const recipe = loadedRecipe?.id === id ? loadedRecipe : await this.getById(id, includeInactive)
       deps.assertCurrent(session)
       if (!recipe?.relationalId) return undefined
       const stock = await call('check_my_cooking_stock', { p_recipe_id: recipe.relationalId, p_portions: portions ?? recipe.portions, p_session_id: null }, session) as JsonRow

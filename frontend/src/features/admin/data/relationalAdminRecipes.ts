@@ -167,6 +167,25 @@ function create(options: RelationalAdminRecipesOptions = {}) {
       const revision = (listRevisions.get(account) ?? 0) + 1
       listRevisions.set(account, revision)
       const load = (async () => {
+        const exported: Row[] = []
+        let batchAvailable = true
+        for (let offset = 0; offset <= 5000; offset += 500) {
+          const { data, error } = await client.rpc('admin_list_recipes', { p_limit: 500, p_offset: offset })
+          await verify()
+          if (error?.code === 'PGRST202' && offset === 0) {
+            batchAvailable = false
+            break
+          }
+          if (error) throw error
+          if (!Array.isArray(data)) return fail('No se pudo leer el catálogo de recetas.')
+          exported.push(...data.map(asRow))
+          if (data.length < 500) break
+        }
+        if (batchAvailable) {
+          await verify()
+          if (listRevisions.get(account) !== revision) return fail('La lista de recetas quedó desactualizada. Volvé a cargarla.')
+          return exported.map((row) => parseRecipe(row, account))
+        }
         const rows: Row[] = []
         for (let offset = 0; ; offset += 500) {
           const { data, error } = await client.from('recetas').select('id').eq('recipe_source', 'official').is('owner_user_id', null).order('id').range(offset, offset + 499)

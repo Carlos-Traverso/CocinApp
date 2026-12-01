@@ -66,7 +66,7 @@ export function RecipeDetailPage() {
   useEffect(() => {
     if (!recipe) return
     let current = true
-    void recipeRepository.getReadiness(recipe.id, pantry, portions, true)
+    void recipeRepository.getReadiness(recipe.id, pantry, portions, true, recipe)
       .then((value) => { if (current) setReadinessResult({ key: `${recipe.id}:${portions}`, value }) })
       .catch(() => { if (current) void notify({ type: 'error', title: 'No se pudo consultar el stock', message: 'No se pudo actualizar la disponibilidad para esta cantidad.' }) })
     return () => { current = false }

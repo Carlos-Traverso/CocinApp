@@ -49,6 +49,16 @@ test('uses the explicit legacy argument before UUID lookup, preserving UUID-shap
   assert.equal(harness.calls[0]?.args.p_recipe_id, null)
 })
 
+test('stock readiness uses an already loaded recipe without fetching its detail again', async () => {
+  const harness = createHarness((name) => name === 'check_my_cooking_stock'
+    ? { ingredients: [{ name: 'Calabaza', unit: 'kg', required: 2, available: 2, missing: 0 }] }
+    : null)
+  const loadedRecipe = { id: legacyUuid, relationalId, portions: 2 } as Awaited<ReturnType<typeof harness.repository.getById>>
+  const readiness = await harness.repository.getReadiness(legacyUuid, [], 2, true, loadedRecipe)
+  assert.equal(readiness?.percentage, 100)
+  assert.deepEqual(harness.calls.map((call) => call.name), ['check_my_cooking_stock'])
+})
+
 test('missing calorie estimates stay absent while explicit calorie values are preserved', async () => {
   for (const value of [null, undefined, '', 0, 240, '240']) {
     const harness = createHarness(() => ({ recipe: { ...baseRecipe, calories_per_portion: value } }))

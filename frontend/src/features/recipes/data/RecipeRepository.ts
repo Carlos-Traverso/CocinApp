@@ -9,7 +9,7 @@ export interface RecipeRepository {
   listKnown(): Promise<Recipe[]>
   getById(id: string, includeInactive?: boolean): Promise<Recipe | undefined>
   match(pantry: PantryItem[], filters?: Partial<RecipeFilters>, portions?: number): Promise<Array<{ recipe: Recipe; percentage: number; label: string; ingredients: IngredientDeficit[] }>>
-  getReadiness(id: string, pantry: PantryItem[], portions?: number, includeInactive?: boolean): Promise<{ percentage: number; label: string; ingredients: IngredientDeficit[] } | undefined>
+  getReadiness(id: string, pantry: PantryItem[], portions?: number, includeInactive?: boolean, loadedRecipe?: Recipe): Promise<{ percentage: number; label: string; ingredients: IngredientDeficit[] } | undefined>
   getDietaryPreferences(): Promise<DietaryPreference[]>
   getProfile(): Promise<ProfileDraft>
 }

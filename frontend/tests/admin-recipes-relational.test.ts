@@ -25,7 +25,7 @@ function exported(overrides: Row = {}): Row {
   }
 }
 
-function harness(options: { role?: string; conflict?: boolean; expireOnRpc?: string; firstSaveError?: boolean } = {}) {
+function harness(options: { role?: string; conflict?: boolean; expireOnRpc?: string; firstSaveError?: boolean; batchAvailable?: boolean } = {}) {
   const calls: { name: string; args: Row }[] = []
   let token = 'session-a'
   let failedSave = false
@@ -35,6 +35,9 @@ function harness(options: { role?: string; conflict?: boolean; expireOnRpc?: str
       calls.push({ name, args })
       if (options.expireOnRpc === name) token = 'session-b'
       if (name === 'current_app_role') return { data: options.role ?? 'ADMIN', error: null }
+      if (name === 'admin_list_recipes') return options.batchAvailable
+        ? { data: [exported()], error: null }
+        : { data: null, error: { code: 'PGRST202', message: 'Function not found' } }
       if (name === 'admin_get_recipe') return { data: exported(), error: null }
       if (name === 'admin_save_recipe') {
         if (options.firstSaveError && !failedSave) { failedSave = true; return { data: null, error: { code: '40001', message: 'duplicate retry' } } }
@@ -59,6 +62,16 @@ function harness(options: { role?: string; conflict?: boolean; expireOnRpc?: str
   const repo = createRelationalAdminRecipes({ getClient: () => client as never })
   return { repo, calls }
 }
+
+test('loads administrative recipes in one batch while preserving edit baselines', async () => {
+  const { repo, calls } = harness({ batchAvailable: true })
+  const [recipe] = await repo.listRecipes()
+  assert.equal(recipe?.title, 'Sopa')
+  assert.equal(calls.filter(({ name }) => name === 'admin_list_recipes').length, 1)
+  assert.equal(calls.filter(({ name }) => name === 'admin_get_recipe').length, 0)
+  await repo.updateRecipe(recipeId, adminRecipe)
+  assert.equal(calls.find(({ name }) => name === 'admin_save_recipe')?.args.p_expected_version, 4)
+})
 
 test('loads official drafts and inactive recipes through admin_get_recipe with the version baseline', async () => {
   const { repo, calls } = harness()
