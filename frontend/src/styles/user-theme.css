@@ -11,7 +11,7 @@
 .app-shell:not(.admin-shell) > .main-content > .page {
   border: 1px solid var(--line);
   border-top: 0;
-  border-radius: 0 0 18px 18px;
+  border-radius: 18px 18px 18px 18px;
   background: #fff;
   padding: clamp(18px, 3vw, 32px);
   box-shadow: 0 12px 32px #263c280a;
