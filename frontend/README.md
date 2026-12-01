@@ -33,6 +33,10 @@ Publish the Vite output in `dist`. Configure the hosting provider to serve exist
 
 Pages call asynchronous repository contracts for authentication, profile, recipes, pantry, cooking, planning, shopping, dashboard, and administration. With Supabase configured, the app uses Auth, private pantry and personal-data tables, shared catalogs, administrative RPCs, and the user-management Edge Function. Catalog writes compare versions to reject stale saves. Relational mode uses database transactions for purchases transferred to the pantry and cooking finalization.
 
+## Navigation scroll
+
+The root route installs React Router's `ScrollRestoration` for public, user, administrator, and cooking screens. New page visits start at the top; browser history uses saved positions and fragment links keep their anchor behavior. In-place URL changes such as cooking portions use `preventScrollReset` to preserve the current position.
+
 ## Recipe meal shifts
 
 Recipes can be assigned to more than one meal shift. The recipe catalog filters by every assigned shift, the detail page lists them all, and the weekly planner offers the recipe in each matching meal slot. Older recipes continue to use their single `mealShift` value, then `category` as a fallback.

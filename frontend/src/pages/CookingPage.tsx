@@ -218,7 +218,7 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
   }
 
   async function updatePortions(portions: number) {
-    if (await update({ ...session!, portions })) setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set('portions', String(portions)); return next }, { replace: true })
+    if (await update({ ...session!, portions })) setSearchParams((previous) => { const next = new URLSearchParams(previous); next.set('portions', String(portions)); return next }, { replace: true, preventScrollReset: true })
   }
 
   async function finish(discount: boolean) {

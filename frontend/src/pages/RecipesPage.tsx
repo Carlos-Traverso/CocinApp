@@ -157,7 +157,7 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
 
   useEffect(() => {
     if (!completionNotice) return
-    navigate(`${location.pathname}${location.hash}`, { replace: true, state: null })
+    navigate(`${location.pathname}${location.hash}`, { replace: true, state: null, preventScrollReset: true })
     void notify({ type: 'success', title: 'Preparación finalizada', message: completionNotice })
   }, [completionNotice, location.hash, location.pathname, navigate, notify])
 

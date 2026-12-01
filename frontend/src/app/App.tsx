@@ -1,4 +1,4 @@
-import { createBrowserRouter, createRoutesFromElements, Navigate, Route, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, ScrollRestoration } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { CookingPage } from '../pages/CookingPage'
 import { AdminNutritionPage, AdminAuditPage, AdminCategoriesPage, AdminIngredientsPage, AdminPage, AdminRecipesPage, AdminUnitsPage, AdminUsersPage } from '../pages/AdminPage'
@@ -20,7 +20,7 @@ import { NotificationProvider } from '../shared/notifications/NotificationProvid
 import { adminAuditAvailable, adminNutritionAvailable } from '../features/admin/ui/adminNavigation'
 
 const router = createBrowserRouter(createRoutesFromElements(
-  <Route errorElement={<UnexpectedErrorPage />}>
+  <Route element={<><ScrollRestoration /><Outlet /></>} errorElement={<UnexpectedErrorPage />}>
     <Route path="recuperar-contrasena" element={<RequestPasswordRecoveryPage />} />
     <Route path="restablecer-contrasena" element={<ResetPasswordPage />} />
     {import.meta.env.DEV && <Route path="__errores/500" element={null} loader={() => {
