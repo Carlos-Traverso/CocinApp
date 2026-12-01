@@ -15,7 +15,7 @@ import { buildRecipeRecommendations } from '../src/features/recipes/domain/recip
 import { adminSeedId, createInitialAdminData } from '../src/features/admin/data/adminSeed'
 import { saveAdminData } from '../src/features/admin/data/localAdminStore'
 import { getAvailableRecipes, getKnownRecipes } from '../src/features/recipes/data/availableRecipes'
-import { createSeedRecipeOverride } from '../src/features/admin/data/recipesStore'
+import { createSeedRecipeOverride, updateRecipe } from '../src/features/admin/data/recipesStore'
 import { buildCookingSuggestions } from '../src/features/dashboard/domain/dashboard'
 
 const testLocalStorage = new Map<string, string>()
@@ -79,9 +79,9 @@ test('catalog expansion adds five dishes per turn with combined dietary options'
   }
 })
 
-test('the Argentine recipes expose complete cooking guidance and scaled step ingredients', () => {
+test('every catalog recipe exposes complete cooking guidance and scaled step ingredients', () => {
   assert.equal(ARGENTINE_RECIPES.length, 20)
-  for (const recipe of ARGENTINE_RECIPES) {
+  for (const recipe of recipeSeed) {
     assert.ok(recipeSeed.includes(recipe), recipe.id)
     assert.equal(recipe.stepMeta?.length, recipe.steps.length, recipe.id)
     assert.equal(remainingRecipeMinutes(recipe, 0), recipe.minutes, recipe.id)
@@ -94,6 +94,7 @@ test('the Argentine recipes expose complete cooking guidance and scaled step ing
       assert.ok(instruction.trim(), recipe.id)
       assert.ok(Number.isInteger(guidance.durationMinutes) && guidance.durationMinutes > 0 && guidance.durationMinutes <= 1440, recipe.id)
       assert.ok(guidance.utensils.length > 0, recipe.id)
+      assert.ok(Array.isArray(recipe.stepMeta?.[index]?.stepIngredients), `${recipe.id}: ingredientes del paso ${index + 1}`)
       assert.equal(guidance.nextStepPreview, recipe.steps[index + 1], recipe.id)
 
       for (const [ingredientIndex, ingredient] of guidance.stepIngredients.entries()) {
@@ -132,6 +133,27 @@ test('expanded recipes remain available when adopted into the administrator cata
   } finally {
     testLocalStorage.clear()
   }
+})
+
+test('adopting a seed recipe preserves split step quantities and explicit ingredient-free steps', () => {
+  testLocalStorage.clear()
+  try {
+    saveAdminData(createInitialAdminData())
+    const recipe = ARGENTINE_RECIPES.find((item) => item.id === 'locro-criollo')!
+    createSeedRecipeOverride(recipe)
+    const adopted = getAvailableRecipes().find((item) => item.id === recipe.id)!
+    for (const [index, meta] of recipe.stepMeta!.entries()) {
+      const summarize = (items: typeof meta.stepIngredients) => items?.map(({ name, quantity, unit }) => ({ name: name.toLocaleLowerCase('es'), quantity, unit }))
+      assert.deepEqual(summarize(adopted.stepMeta?.[index]?.stepIngredients), summarize(meta.stepIngredients))
+    }
+    const bowl = recipeSeed[0]
+    const editable = createSeedRecipeOverride(bowl)
+    updateRecipe(editable.id, { ...editable, title: 'Bowl revisado' })
+    const saved = getAvailableRecipes().find((item) => item.id === bowl.id)!
+    assert.deepEqual(saved.stepMeta?.map((meta) => meta.stepIngredients?.filter((item) => item.name === 'Aceite de oliva').map((item) => item.quantity)), [[], [20], [10]])
+    const oilId = adminSeedId('ingredient', 'Aceite de oliva')
+    assert.throws(() => updateRecipe(editable.id, { ...editable, stepMeta: editable.stepMeta?.map((meta) => ({ ...meta, ingredientQuantities: meta.ingredientQuantities?.[oilId] ? { ...meta.ingredientQuantities, [oilId]: 20 } : meta.ingredientQuantities })) }), /no pueden superar el total/)
+  } finally { testLocalStorage.clear() }
 })
 
 test('recipe filters combine text, category, time, difficulty and pantry availability', () => {

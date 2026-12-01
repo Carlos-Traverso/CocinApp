@@ -60,6 +60,7 @@ export function prepareSeedRecipeOverride(data: AdminStorageData, recipe: Recipe
         const ingredient = data.ingredients.find((item) => normalizePantryName(item.name) === normalizePantryName(stepIngredient.name))
         return ingredient ? [ingredient.id] : []
       }),
+      ingredientQuantities: entry.stepIngredients === undefined ? undefined : Object.fromEntries(entry.stepIngredients.map((item) => [adminSeedId('ingredient', item.name), item.quantity])),
       utensils: entry.utensils ? [...entry.utensils] : undefined,
     })) ?? [],
     status: 'published', active: true, isDeleted: false, symbol: recipe.symbol, color: recipe.color,

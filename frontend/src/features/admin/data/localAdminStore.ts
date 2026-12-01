@@ -44,6 +44,7 @@ export function parseAdminRecipe(value: unknown): AdminRecipe | undefined {
       minutes: typeof entry.minutes === 'number' && Number.isFinite(entry.minutes) && entry.minutes > 0 ? entry.minutes : undefined,
       durationMinutes: typeof entry.durationMinutes === 'number' && Number.isFinite(entry.durationMinutes) && entry.durationMinutes > 0 ? entry.durationMinutes : undefined,
       ingredientIds: Array.isArray(entry.ingredientIds) ? entry.ingredientIds.filter((id): id is string => typeof id === 'string') : undefined,
+      ingredientQuantities: isRecord(entry.ingredientQuantities) ? Object.fromEntries(Object.entries(entry.ingredientQuantities).filter((pair): pair is [string, number] => typeof pair[1] === 'number' && Number.isFinite(pair[1]) && pair[1] > 0)) : undefined,
       utensils: Array.isArray(entry.utensils) ? entry.utensils.filter((item): item is string => typeof item === 'string' && item.trim().length > 0) : undefined,
       tip: typeof entry.tip === 'string' ? entry.tip : undefined,
       warning: typeof entry.warning === 'string' ? entry.warning : undefined,

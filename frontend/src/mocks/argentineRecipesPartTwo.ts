@@ -607,7 +607,7 @@ export const argentineRecipesPartTwo = [
         ingredients: [['alcaparras', 15]],
       },
       {
-        instruction: 'Tapá la fuente y refrigerá para que la carne tome el sabor de la salsa. Serví el vitel toné frío.',
+        instruction: 'Tapá la fuente y refrigerá para que la carne tome el sabor de la salsa. Serví el vitel toné frío con la mitad de limón reservada cortada en gajos para ajustar la acidez en el plato.',
         durationMinutes: 60,
         utensils: ['Tapa', 'Heladera'],
         ingredients: [],

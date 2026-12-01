@@ -21,11 +21,11 @@ function fromAdminRecipe(recipe: AdminRecipe, data: AdminStorageData, seededReci
     stepMeta: recipe.stepMeta?.map((meta) => ({
       ...(meta.minutes !== undefined ? { minutes: meta.minutes } : {}),
       ...(meta.durationMinutes !== undefined ? { durationMinutes: meta.durationMinutes } : {}),
-      ...(meta.ingredientIds?.length ? { stepIngredients: meta.ingredientIds.flatMap((ingredientId) => {
+      ...(meta.ingredientIds !== undefined ? { stepIngredients: meta.ingredientIds.flatMap((ingredientId) => {
         const recipeIngredient = recipe.ingredients.find((entry) => entry.ingredientId === ingredientId)
         const ingredient = data.ingredients.find((entry) => entry.id === ingredientId)
         const unit = data.units.find((entry) => entry.id === recipeIngredient?.unitId)
-        return recipeIngredient && ingredient && unit ? [{ name: ingredient.name, quantity: recipeIngredient.quantity, unit: unit.abbreviation }] : []
+        return recipeIngredient && ingredient && unit ? [{ name: ingredient.name, quantity: meta.ingredientQuantities?.[ingredientId] ?? recipeIngredient.quantity, unit: unit.abbreviation }] : []
       }) } : {}),
       ...(meta.utensils?.length ? { utensils: [...meta.utensils] } : {}),
       ...(meta.tip ? { tip: meta.tip } : {}),

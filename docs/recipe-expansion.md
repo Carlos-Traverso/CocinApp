@@ -1,5 +1,7 @@
 # Catálogo ampliado de recetas
 
+La revisión posterior de instrucciones, tiempos y cantidades del modo cocina está documentada en [Revisión del modo cocina](cooking-guidance.md). Su parche v6 se aplica después de los lotes de esta página, sin modificar los seeds históricos.
+
 ## Lote argentino v5
 
 El lote agrega 20 recetas argentinas al catálogo local y al esquema relacional. El generador toma los datos de [`argentineRecipes.ts`](../frontend/src/mocks/argentineRecipes.ts), incluidas las porciones, las instrucciones, las duraciones y los utensilios por paso, las cantidades de ingredientes por paso, las temperaturas y las indicaciones de cocción. Cada receta tiene su imagen WebP en `frontend/public/assets/recipes/`.

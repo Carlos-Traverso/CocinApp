@@ -81,6 +81,8 @@ export function validateRecipe(input: Omit<AdminRecipe, 'id' | 'isDeleted'>, rec
     const specialInstructions = meta?.specialInstructions?.trim() ?? ''
     const utensils = [...new Set((meta?.utensils ?? []).map((item) => item.trim()).filter(Boolean))]
     const ingredientIds = [...new Set(meta?.ingredientIds ?? [])]
+    const ingredientQuantities = meta?.ingredientQuantities === undefined ? undefined : Object.fromEntries(Object.entries(meta.ingredientQuantities).filter(([id]) => ingredientIds.includes(id)))
+    if (ingredientQuantities && Object.entries(ingredientQuantities).some(([id, quantity]) => !Number.isFinite(quantity) || quantity <= 0 || quantity > (input.ingredients.find((item) => item.ingredientId === id)?.quantity ?? 0))) throw new Error('Revisá las cantidades de ingredientes de cada paso.')
     if (minutes !== undefined && (!Number.isInteger(minutes) || minutes < 1 || minutes > 240)) throw new Error('El tiempo de cada paso debe estar entre 1 y 240 minutos.')
     if (tip.length > 240) throw new Error('Cada consejo debe tener hasta 240 caracteres.')
     if (warning.length > 240 || temperature.length > 80 || specialInstructions.length > 400) throw new Error('Revisá la longitud de las indicaciones de cada paso.')
@@ -89,6 +91,8 @@ export function validateRecipe(input: Omit<AdminRecipe, 'id' | 'isDeleted'>, rec
     return {
       ...(minutes !== undefined ? { durationMinutes: minutes } : {}),
       ...(ingredientIds.length ? { ingredientIds } : {}),
+      ...(meta?.ingredientIds !== undefined && !ingredientIds.length ? { ingredientIds: [] } : {}),
+      ...(ingredientQuantities !== undefined ? { ingredientQuantities } : {}),
       ...(utensils.length ? { utensils } : {}),
       ...(tip ? { tip } : {}),
       ...(warning ? { warning } : {}),
@@ -96,6 +100,7 @@ export function validateRecipe(input: Omit<AdminRecipe, 'id' | 'isDeleted'>, rec
       ...(specialInstructions ? { specialInstructions } : {}),
     }
   })
+  if (input.ingredients.some((ingredient) => stepMeta.reduce((sum, meta) => sum + (meta.ingredientQuantities?.[ingredient.ingredientId] ?? 0), 0) > ingredient.quantity + 1e-9)) throw new Error('Las cantidades por paso no pueden superar el total de la receta.')
   if (!['draft', 'published'].includes(input.status)) throw new Error('Elegí si la receta queda como borrador o publicada.')
   if (typeof input.active !== 'boolean') throw new Error('Elegí un estado válido para la receta.')
   if (image && (!image.startsWith('/assets/recipes/') || !/\.(avif|webp|png|jpe?g)$/i.test(image))) throw new Error('La imagen debe usar un archivo local de /assets/recipes/.')

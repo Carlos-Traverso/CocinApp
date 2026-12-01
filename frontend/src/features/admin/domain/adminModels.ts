@@ -47,6 +47,8 @@ export interface AdminRecipe {
     minutes?: number
     durationMinutes?: number
     ingredientIds?: string[]
+    /** Explicit amounts for ingredients split across multiple steps in local recipes. */
+    ingredientQuantities?: Record<string, number>
     utensils?: string[]
     tip?: string
     warning?: string
