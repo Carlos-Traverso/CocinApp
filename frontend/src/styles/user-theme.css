@@ -10,7 +10,8 @@
 /* Restore the original white content surface and green action palette. */
 .app-shell:not(.admin-shell) > .main-content > .page {
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-top: 0;
+  border-radius: 0 0 18px 18px;
   background: #fff;
   padding: clamp(18px, 3vw, 32px);
   box-shadow: 0 12px 32px #263c280a;
@@ -193,11 +194,15 @@
   .app-sidebar-header .brand-logo-name { color: var(--user-cream); }
   .app-sidebar-tagline { color: #eaf3ec; font-size: 11px; }
   .app-sidebar .nav-link { border-radius: 999px; font-size: 13px; }
-  .app-shell:not(.admin-shell) > .main-content { padding: 32px clamp(24px, 4vw, 64px) 64px; }
+  .app-shell:not(.admin-shell) > .main-content { padding: 0 clamp(24px, 4vw, 64px) 64px; }
 }
 
 @media (max-width: 760px) {
-  .app-shell:not(.admin-shell) > .main-content > .mobile-brand { background: var(--user-cream); box-shadow: 0 1px 0 var(--line); }
+  .app-shell:not(.admin-shell) > .main-content > .mobile-brand {
+    margin-bottom: 0;
+    background: #fff;
+    box-shadow: 0 1px 0 var(--line);
+  }
   .app-shell:not(.admin-shell) > .sidebar {
     background: var(--user-cream);
     border-color: var(--line);
