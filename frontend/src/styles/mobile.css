@@ -3,6 +3,10 @@
 }
 
 @media (max-width: 760px) {
+  .app-shell { --mobile-brand-height: calc(55px + max(16px, env(safe-area-inset-top))); }
+
+  .recipe-preferences-note { scroll-margin-top: calc(var(--mobile-brand-height) + 8px); }
+
   .app-shell:not(.admin-shell) > .sidebar {
     inset: auto 0 0;
     z-index: 50;
@@ -267,10 +271,8 @@
     flex: 1 1 auto;
   }
 
-  .planner-page { --planner-brand-height: calc(55px + max(16px, env(safe-area-inset-top))); }
-
   @media (max-width: 620px) {
-    .planner-page { --planner-brand-height: calc(48px + max(16px, env(safe-area-inset-top))); }
+    .app-shell { --mobile-brand-height: calc(48px + max(16px, env(safe-area-inset-top))); }
   }
 
   .planner-week-summary { width: 100%; }
@@ -361,7 +363,7 @@
   .planner-pinned-shortcuts {
     position: fixed;
     z-index: 39;
-    inset: var(--planner-brand-height) 0 auto;
+    inset: var(--mobile-brand-height) 0 auto;
     display: block;
     border-bottom: 1px solid var(--line);
     background: #f5f9f3;
@@ -372,7 +374,7 @@
   .planner-pinned-shortcuts .planner-day-shortcuts { width: min(100%, 340px); margin-inline: auto; }
   .planner-pinned-shortcuts button { min-height: 44px; }
   .planner-pinned-shortcuts button span { width: 29px; height: 29px; }
-  .planner-day h3 { scroll-margin-top: calc(var(--planner-brand-height) + 58px); }
+  .planner-day h3 { scroll-margin-top: calc(var(--mobile-brand-height) + 58px); }
 
   @container (width < 287px) {
     .planner-day-shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
