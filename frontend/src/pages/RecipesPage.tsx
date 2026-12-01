@@ -22,6 +22,7 @@ const dietOptions: Array<{ id: DietaryPreference; label: string }> = [
   { id: 'lactose-free', label: 'Sin lactosa' }, { id: 'nut-free', label: 'Sin frutos secos' },
 ]
 const recipesPerPage = 12
+const mobilePageButtonLimit = 4
 type RecipeMatches = Awaited<ReturnType<typeof recipeRepository.match>>
 type MatchResult = { filters: RecipeFilters } & (
   { status: 'ready'; matches: RecipeMatches } | { status: 'error' }
@@ -36,10 +37,23 @@ function scrollToPreferencesNotice(notice: HTMLParagraphElement | null) {
 function RecipePagination({ currentPage, pageCount, onPageChange, position }: { currentPage: number; pageCount: number; onPageChange: (page: number) => void; position: 'superior' | 'inferior' }) {
   if (pageCount <= 1) return null
 
+  const firstMobilePage = Math.floor((currentPage - 1) / mobilePageButtonLimit) * mobilePageButtonLimit + 1
+
   return <nav aria-label={`Paginación ${position} de recetas`} className="recipe-pagination">
     <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)} type="button">Anterior</button>
     <div className="recipe-pagination-pages">
-      {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => <button aria-current={page === currentPage ? 'page' : undefined} aria-label={`Ir a la página ${page}`} className={page === currentPage ? 'active' : undefined} key={page} onClick={() => onPageChange(page)} type="button">{page}</button>)}
+      {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => {
+        const outsideMobileRange = page < firstMobilePage || page >= firstMobilePage + mobilePageButtonLimit
+        return <button
+          aria-current={page === currentPage ? 'page' : undefined}
+          aria-label={`Ir a la página ${page}`}
+          className={page === currentPage ? 'active' : undefined}
+          data-outside-mobile-range={outsideMobileRange || undefined}
+          key={page}
+          onClick={() => onPageChange(page)}
+          type="button"
+        >{page}</button>
+      })}
     </div>
     <button disabled={currentPage === pageCount} onClick={() => onPageChange(currentPage + 1)} type="button">Siguiente</button>
   </nav>

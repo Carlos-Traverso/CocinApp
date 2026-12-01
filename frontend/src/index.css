@@ -491,7 +491,6 @@ h2 { margin-bottom: 7px; font-size: 19px; line-height: 1.3; }
 @media (max-width: 640px) { .planner-day, .planner-day:nth-child(n+5) { grid-column: 1 / -1; } .planner-week-navigation { width: 100%; justify-content: space-between; } }
 @media (max-width: 900px) { .recipe-controls, .recipe-controls.with-search { grid-template-columns: repeat(2, minmax(0, 1fr)); } .recipe-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .recipe-controls, .recipe-controls.with-search, .recipe-grid, .recipe-detail-header, .recipe-detail-layout { grid-template-columns: 1fr; } .recipe-detail-header .recipe-art { height: 200px; } }
-@media (max-width: 640px) { .recipe-pagination { flex-wrap: wrap; } .recipe-pagination-pages { order: -1; width: 100%; justify-content: flex-start; } }
 .text-link { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 13px; font-weight: 700; }
 
 .access-page { position: relative; min-height: 100vh; overflow: hidden; background: radial-gradient(circle at 12% 16%, #e8f1df 0, #e8f1df00 32%), linear-gradient(135deg, #fbf8ef 0%, #f4f6ec 58%, #edf4e8 100%); isolation: isolate; }
