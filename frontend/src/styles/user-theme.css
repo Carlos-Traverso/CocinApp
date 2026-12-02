@@ -158,14 +158,21 @@
 .app-shell:not(.admin-shell) .recipe-dietary-filters label { border-radius: 999px; }
 .app-shell:not(.admin-shell) .recipe-dietary-filters label:has(input:checked) { border-color: #91a383; background: #e3ebda; }
 .app-shell:not(.admin-shell) .dashboard-recommendation-featured { background: #eaf0e2; }
-.app-shell:not(.admin-shell) .dashboard-panel-section .section-header h2,
-.app-shell:not(.admin-shell) .dashboard-today-section .section-header h1,
-.app-shell:not(.admin-shell) .recipe-rail-heading h2 {
+.app-shell:not(.admin-shell) .dashboard-page :is(.dashboard-panel-section .section-header h2, .dashboard-today-section .section-header h1, .recipe-rail-heading h2) {
   color: var(--user-forest);
-  font-family: Georgia, 'Times New Roman', serif;
   font-size: 25px;
-  font-weight: 500;
   letter-spacing: -.025em;
+}
+
+.app-shell:not(.admin-shell) .dashboard-page :is(h1, h2, h3, .recipe-mini-primary > strong) {
+  font-family: inherit;
+  font-weight: 750;
+}
+
+.app-shell:not(.admin-shell) .dashboard-page .page-header-copy h1,
+.app-shell:not(.admin-shell) .dashboard-page .recipe-hero-copy h2 {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 500;
 }
 
 .cooking-page { border-radius: 24px; border-color: var(--line); }

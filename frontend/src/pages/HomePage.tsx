@@ -1,21 +1,21 @@
 import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { useEffect, useState } from 'react'
-import { Clock3, History, PackageCheck, SunMedium } from 'lucide-react'
+import { Clock3, PackageCheck, SunMedium } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { ErrorScreen } from '../app/ErrorScreen'
 import { dashboardRepository, type DashboardHomeData } from '../features/dashboard/data/DashboardRepository'
-import { buildDashboardRecommendations, recentPreparations } from '../features/dashboard/domain/dashboard'
+import { buildDashboardRecommendations } from '../features/dashboard/domain/dashboard'
 import type { Recipe } from '../features/recipes/domain/Recipe'
 import { RecipeImage } from '../features/recipes/ui/RecipeImage'
-import { RecipeRecommendationsView } from '../features/recipes/ui/RecipeRecommendations'
+import { PersonalRecipeRecommendations, RecipeRecommendationsView } from '../features/recipes/ui/RecipeRecommendations'
 import { getPlannedMealsForDate } from '../features/planner/domain/planner'
 import { TodayPlanSection } from '../features/dashboard/ui/TodayPlanSection'
 import { useNotifications } from '../shared/notifications/NotificationProvider'
 import '../features/dashboard/ui/DashboardLayout.css'
 
-function Artwork({ recipe, compact = false }: { recipe: Recipe; compact?: boolean }) {
-  return <RecipeImage className={`dashboard-suggestion-art${compact ? ' compact' : ''}`} recipe={recipe} />
+function Artwork({ recipe }: { recipe: Recipe }) {
+  return <RecipeImage className="dashboard-suggestion-art" recipe={recipe} />
 }
 
 function DietaryTags({ recipe }: { recipe: Recipe }) {
@@ -49,12 +49,8 @@ export function HomePage() {
     { pantry: data.pantry, favoriteIds: data.favoriteIds, history, today: date, preferences, units: data.units },
   )
   const timeRecipe = timeSuggestion.recipe
-  const recentEvents = data.summary ? [...history].sort((a, b) => b.cookedAt.localeCompare(a.cookedAt)) : recentPreparations(history, recipes.map((recipe) => recipe.id))
-  const recent = recentEvents.flatMap((event) => {
-    const recipe = event.recipeSnapshot ?? data.knownRecipes.find((item) => item.id === event.recipeId)
-    return recipe ? [{ event, recipe }] : []
-  }).slice(0, 4)
   const plannedMeals = getPlannedMealsForDate(data.plannedMeals, date)
+  const noCompatibleRecipes = preferences.length > 0 && recipes.length === 0
 
   return <div className="page dashboard-page dashboard-focus-page">
     <PageHeader
@@ -75,19 +71,15 @@ export function HomePage() {
 
     {preferences.length > 0 && <p className="form-message" role="status">Sugerencias filtradas según tus {preferences.length} preferencias dietéticas activas. <Link to="/profile">Editar preferencias</Link></p>}
 
-    {preferences.length > 0 && recipes.length === 0
+    {noCompatibleRecipes
       ? <p className="recipe-rail-empty" role="status">Ninguna receta activa coincide con tus preferencias actuales. <Link to="/profile">Ajustar preferencias</Link></p>
-      : <RecipeRecommendationsView pantry={data.pantry} recommendations={recommendations} today={now} units={data.units} />}
+      : <RecipeRecommendationsView pantry={data.pantry} recommendations={recommendations} recipes={recipes} today={now} units={data.units} />}
 
     {suggestions.length > 0 && <section aria-labelledby="cook-today-title" className="dashboard-panel-section">
       <div className="section-header"><div><p className="dashboard-recommendation-kicker"><PackageCheck aria-hidden="true" size={17} /> Según tu despensa</p><h2 id="cook-today-title">Qué podés cocinar hoy</h2></div></div>
       <div className="dashboard-suggestion-list">{suggestions.map((suggestion) => <article className="dashboard-recommendation" key={suggestion.recipe.id}><div className="dashboard-recommendation-copy"><h3>{suggestion.recipe.name}</h3><DietaryTags recipe={suggestion.recipe} /><RecommendationIngredients recipe={suggestion.recipe} /><p>{suggestion.reason}</p><div className="dashboard-recommendation-meta"><span>{suggestion.availableCount} disponibles</span><span>{suggestion.missingNames.length} faltantes</span><span><Clock3 aria-hidden="true" size={15} /> {suggestion.recipe.minutes} min</span></div><div className="dashboard-recommendation-actions"><Link className="button button-quiet" to={`/recipes/${suggestion.recipe.id}`}>Ver detalle</Link><Link className="button button-primary" to={`/recipes/${suggestion.recipe.id}/cook`}>Cocinar</Link></div></div><Artwork recipe={suggestion.recipe} /></article>)}</div>
     </section>}
 
-    {recent.length > 0 && <section aria-labelledby="recent-title" className="dashboard-panel-section">
-      <div className="section-header"><div><p className="dashboard-recommendation-kicker"><History aria-hidden="true" size={17} /> {data.summary ? 'Historial de tu cuenta' : 'Historial local'}</p><h2 id="recent-title">Cocinaste hace poco</h2></div></div>
-      <div className="dashboard-recent-list">{recent.map(({ event, recipe }) => { const active = recipes.some((item) => item.id === recipe.id); return <article className="history-row" key={event.id}><Artwork compact recipe={recipe} /><div className="history-copy"><h3>{recipe.name}</h3><DietaryTags recipe={recipe} /><p>{new Date(event.cookedAt).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })} · {event.portions} {event.portions === 1 ? 'porción' : 'porciones'}</p></div><div className="history-actions"><Link className="button button-quiet" to={`/recipes/${recipe.id}`}>Ver detalle</Link>{active && <Link className="button button-primary" to={`/recipes/${recipe.id}/cook`}>Volver a cocinar</Link>}</div></article> })}</div>
-    </section>}
-
+    {!noCompatibleRecipes && <PersonalRecipeRecommendations recommendations={recommendations} />}
   </div>
 }

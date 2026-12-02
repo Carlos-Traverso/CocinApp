@@ -4,6 +4,117 @@
   margin-bottom: 32px;
 }
 
+.dashboard-personal-recommendations {
+  margin-top: 36px;
+}
+
+.dashboard-personal-recommendations > .recipe-rail {
+  margin-bottom: 0;
+}
+
+.recipe-personal-grid.dashboard-personal-recommendations {
+  align-items: start;
+  row-gap: 24px;
+}
+
+.dashboard-page .recipe-image-fallback.pink:not(.recipe-artwork-hero) {
+  background: var(--green-soft);
+}
+
+.recipe-rail.recipe-country-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid #d7e1d5;
+  border-radius: 24px;
+  background: linear-gradient(115deg, #fbf9f1, #edf3e9 64%, #e0ebe2);
+  padding: clamp(16px, 3vw, 30px);
+}
+
+.recipe-country-backdrop {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  display: grid;
+  width: min(56%, 520px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 12px;
+  opacity: .48;
+  mask-image: linear-gradient(105deg, transparent, #000 57%), linear-gradient(#000 35%, transparent 90%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+.recipe-country-backdrop .recipe-country-flag {
+  height: auto;
+  aspect-ratio: 3 / 2;
+  border: 0;
+  border-radius: 10px;
+  transform: translate(12%, -24%) rotate(-12deg) scale(1.12);
+}
+
+.recipe-country-backdrop .recipe-country-flag[data-country='ar']::after {
+  background: radial-gradient(circle, #e9a413 8%, transparent 9%);
+}
+
+@media (max-width: 760px) {
+  .recipe-country-backdrop {
+    opacity: .24;
+  }
+}
+
+.recipe-country-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.recipe-country-options .button[aria-pressed='true'] {
+  border-color: var(--green);
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.recipe-country-flag {
+  position: relative;
+  flex: 0 0 22px;
+  height: 15px;
+  border: 1px solid #102b2033;
+  border-radius: 3px;
+}
+
+.recipe-country-flag[data-country='ar'] {
+  background: linear-gradient(#75aadb 33.33%, #fff 33.33% 66.67%, #75aadb 66.67%);
+}
+
+.recipe-country-flag[data-country='ar']::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, #e9a413 2px, transparent 2.5px);
+  content: '';
+}
+
+.recipe-country-flag[data-country='it'] {
+  background: linear-gradient(90deg, #008c45 33.33%, #fff 33.33% 66.67%, #cd212a 66.67%);
+}
+
+.recipe-country-flag[data-country='fr'] {
+  background: linear-gradient(90deg, #002395 33.33%, #fff 33.33% 66.67%, #ed2939 66.67%);
+}
+
+.recipe-country-flag[data-country='gb'] {
+  background:
+    linear-gradient(90deg, transparent 43%, #c8102e 43% 57%, transparent 57%),
+    linear-gradient(transparent 37%, #c8102e 37% 63%, transparent 63%),
+    linear-gradient(90deg, transparent 37%, #fff 37% 63%, transparent 63%),
+    linear-gradient(transparent 29%, #fff 29% 71%, transparent 71%),
+    linear-gradient(33deg, transparent 41%, #fff 41% 59%, transparent 59%),
+    linear-gradient(-33deg, transparent 41%, #fff 41% 59%, transparent 59%),
+    #012169;
+}
+
 .dashboard-today-section .section-header h1 {
   margin-bottom: 7px;
   font-size: 19px;

@@ -479,7 +479,6 @@ h2 { margin-bottom: 7px; font-size: 19px; line-height: 1.3; }
 .dashboard-today-empty h3 { margin: 0 0 4px; color: var(--ink); font-size: 16px; }
 .dashboard-today-empty p { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .dashboard-suggestion-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.dashboard-recent-list { display: grid; gap: 10px; }
 .dashboard-panel-section .dashboard-recommendation { min-width: 0; }
 .dashboard-panel-section .dashboard-recommendation h3 { margin: 0 0 9px; font-size: 22px; line-height: 1.25; overflow-wrap: anywhere; }
 @media (max-width: 1100px) { .dashboard-suggestion-list, .dashboard-today-grid { grid-template-columns: 1fr; } }
@@ -800,7 +799,6 @@ html:has(.profile-password-dialog[open]), body:has(.profile-password-dialog[open
 .recipe-photo { display: block; max-width: 100%; object-fit: cover; }
 .recipe-artwork.recipe-photo, .recipe-art.recipe-photo, .dashboard-suggestion-art.recipe-photo { width: 100%; }
 .recipe-image-fallback { display: grid; place-items: center; overflow: hidden; }
-.dashboard-suggestion-art.compact { width: 92px; min-height: 72px; flex: 0 0 92px; border-radius: 8px; }
 .planner-assignment-image { justify-self: center; width: min(100%, 184px); height: 100%; min-height: 0; border-radius: 9px; }
 .cooking-recipe-image { display: block; width: calc(100% + 40px); max-width: none; height: 200px; border-radius: 8px 8px 0 0; margin: -20px -20px 18px; object-fit: cover; }
 .cooking-side > .cooking-recipe-image { width: calc(100% + 38px); }
