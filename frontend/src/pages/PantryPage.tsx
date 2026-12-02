@@ -1,3 +1,5 @@
+import { Pagination } from '../components/Pagination'
+import { useLocalPagination } from '../components/useLocalPagination'
 import { PageHeader } from '../components/PageHeader'
 import { writeFailureMessage } from '../shared/data/writeFailure'
 import { LoadingScreen } from '../components/LoadingScreen'
@@ -227,7 +229,18 @@ export function PantryPage() {
     return result
   }, [items, filters, search.query, search.status, sortOrder])
 
+  const { currentPage, pageCount, pageItems, changePage, resetPage, topPaginationRef } = useLocalPagination(visibleItems, 15)
   const alertCounts = countPantryAlerts(items)
+
+  function updateFilters(next: Parameters<typeof setFilters>[0]) {
+    resetPage()
+    setFilters(next)
+  }
+
+  function updateSortOrder(order: SortOrder) {
+    resetPage()
+    setSortOrder(order)
+  }
 
   async function persist(next: PantryItem[]): Promise<boolean> {
     try {
@@ -353,20 +366,20 @@ export function PantryPage() {
     />
 
     <section aria-label="Resumen de la despensa" className="pantry-summary">
-      <button aria-pressed={filters.status === ''} onClick={() => setFilters(emptyFilters)} type="button"><ClipboardList aria-hidden="true" size={19} /><span>Productos</span><strong>{items.length}</strong></button>
-      <button aria-pressed={filters.status === 'low'} className="pantry-summary-low" onClick={() => setFilters({ ...emptyFilters, status: 'low' })} type="button"><AlertTriangle aria-hidden="true" size={19} /><span>Stock bajo</span><strong>{alertCounts.low}</strong></button>
-      <button aria-pressed={filters.status === 'expired'} className="pantry-summary-expiry" onClick={() => setFilters({ ...emptyFilters, status: 'expired' })} type="button"><CalendarClock aria-hidden="true" size={19} /><span>Vencidos</span><strong>{alertCounts.expired}</strong></button>
-      <button aria-pressed={filters.status === 'soon'} className="pantry-summary-expiry" onClick={() => setFilters({ ...emptyFilters, status: 'soon' })} type="button"><CalendarClock aria-hidden="true" size={19} /><span>Por vencer</span><strong>{alertCounts.soon}</strong></button>
+      <button aria-pressed={filters.status === ''} onClick={() => updateFilters(emptyFilters)} type="button"><ClipboardList aria-hidden="true" size={19} /><span>Productos</span><strong>{items.length}</strong></button>
+      <button aria-pressed={filters.status === 'low'} className="pantry-summary-low" onClick={() => updateFilters({ ...emptyFilters, status: 'low' })} type="button"><AlertTriangle aria-hidden="true" size={19} /><span>Stock bajo</span><strong>{alertCounts.low}</strong></button>
+      <button aria-pressed={filters.status === 'expired'} className="pantry-summary-expiry" onClick={() => updateFilters({ ...emptyFilters, status: 'expired' })} type="button"><CalendarClock aria-hidden="true" size={19} /><span>Vencidos</span><strong>{alertCounts.expired}</strong></button>
+      <button aria-pressed={filters.status === 'soon'} className="pantry-summary-expiry" onClick={() => updateFilters({ ...emptyFilters, status: 'soon' })} type="button"><CalendarClock aria-hidden="true" size={19} /><span>Por vencer</span><strong>{alertCounts.soon}</strong></button>
     </section>
 
     <section aria-label="Filtros de ingredientes" className="pantry-controls">
-      <label className="field pantry-search"><span>Buscar por nombre</span><span className="pantry-search-input"><Search aria-hidden="true" size={17} /><input onChange={(event) => setFilters({ ...filters, search: event.currentTarget.value })} placeholder="Ej.: arroz, tomate" type="search" value={filters.search} /></span></label>
-      <FilterSelect label="Categoría" onChange={(category) => setFilters((current) => ({ ...current, category: category as PantryCategory | '' }))} options={[{ value: '', label: 'Todas' }, ...categories.map((category) => ({ value: category, label: category }))]} value={filters.category} />
-      <FilterSelect label="Estado" onChange={(status) => setFilters((current) => ({ ...current, status: status as PantryStatus | '' }))} options={[{ value: '', label: 'Todos' }, { value: 'ok', label: 'Disponibles' }, { value: 'low', label: 'Stock bajo' }, { value: 'empty', label: 'Sin stock' }, { value: 'soon', label: 'Por vencer' }, { value: 'expired', label: 'Vencidos' }]} value={filters.status} />
-      <FilterSelect label="Ordenar por" onChange={(order) => setSortOrder(order as SortOrder)} options={[{ value: 'name', label: 'Nombre' }, { value: 'expiry', label: 'Vencimiento' }, { value: 'quantity', label: 'Cantidad' }]} value={sortOrder} />
+      <label className="field pantry-search"><span>Buscar por nombre</span><span className="pantry-search-input"><Search aria-hidden="true" size={17} /><input onChange={(event) => updateFilters({ ...filters, search: event.currentTarget.value })} placeholder="Ej.: arroz, tomate" type="search" value={filters.search} /></span></label>
+      <FilterSelect label="Categoría" onChange={(category) => updateFilters((current) => ({ ...current, category: category as PantryCategory | '' }))} options={[{ value: '', label: 'Todas' }, ...categories.map((category) => ({ value: category, label: category }))]} value={filters.category} />
+      <FilterSelect label="Estado" onChange={(status) => updateFilters((current) => ({ ...current, status: status as PantryStatus | '' }))} options={[{ value: '', label: 'Todos' }, { value: 'ok', label: 'Disponibles' }, { value: 'low', label: 'Stock bajo' }, { value: 'empty', label: 'Sin stock' }, { value: 'soon', label: 'Por vencer' }, { value: 'expired', label: 'Vencidos' }]} value={filters.status} />
+      <FilterSelect label="Ordenar por" onChange={(order) => updateSortOrder(order as SortOrder)} options={[{ value: 'name', label: 'Nombre' }, { value: 'expiry', label: 'Vencimiento' }, { value: 'quantity', label: 'Cantidad' }]} value={sortOrder} />
     </section>
 
-    <div className="pantry-results"><span><SearchFeedback resultCount={visibleItems.length} status={search.status} />{search.status === 'empty' && ` · ${visibleItems.length} ${visibleItems.length === 1 ? 'ingrediente visible' : 'ingredientes visibles'}`}</span><button disabled={!filters.search && !filters.category && !filters.status} onClick={() => setFilters(emptyFilters)} type="button">Limpiar filtros</button></div>
+    <div className="pantry-results"><span><SearchFeedback resultCount={visibleItems.length} status={search.status} />{search.status === 'empty' && ` · ${visibleItems.length} ${visibleItems.length === 1 ? 'ingrediente visible' : 'ingredientes visibles'}`}</span><button disabled={!filters.search && !filters.category && !filters.status} onClick={() => updateFilters(emptyFilters)} type="button">Limpiar filtros</button></div>
     {receiptBusy && <p className="form-message" role="status">Preparando productos de ejemplo; la imagen no se analiza… <button className="button button-quiet" onClick={() => receiptAbort.current?.abort()} type="button">Cancelar</button></p>}
     {receiptDemoEnabled && <p className="pantry-footnote">La demostración carga productos de ejemplo. Del archivo solo se comprueban el formato y el tamaño.</p>}
     {receiptLines && <section aria-label="Revisar productos de ejemplo" className="surface"><h2>Revisar productos de ejemplo</h2><p>Son datos de muestra, no se extrajeron de tu factura. Verificalos antes de agregarlos a la despensa local.</p>{receiptLines.map((line) => {
@@ -376,18 +389,22 @@ export function PantryPage() {
       return <div className="pantry-form-grid" key={line.id}><label className="field"><span>Producto {line.ingredientName ? '· Asociado' : '· Pendiente de revisión'}</span><input value={line.name} onChange={(event) => setReceiptLines(receiptLines.map((entry) => entry.id === line.id ? { ...entry, name: event.currentTarget.value } : entry))} /></label><label className="field"><span>Ingrediente asociado</span><select value={line.ingredientName} onChange={(event) => { const match = catalog.ingredients.find((entry) => entry.name === event.currentTarget.value); const unit = catalog.units.find((entry) => entry.id === match?.baseUnitId)?.abbreviation ?? line.unit; setReceiptLines(receiptLines.map((entry) => entry.id === line.id ? { ...entry, ingredientName: event.currentTarget.value, unit } : entry)) }}><option value="">Seleccionar ingrediente…</option>{catalog.ingredients.filter((entry) => entry.active && !entry.isDeleted).map((entry) => <option key={entry.id}>{entry.name}</option>)}</select></label><label className="field"><span>Cantidad</span><input min="0.000001" step="any" type="number" value={line.quantity} onChange={(event) => setReceiptLines(receiptLines.map((entry) => entry.id === line.id ? { ...entry, quantity: event.currentTarget.valueAsNumber } : entry))} /></label><label className="field"><span>Unidad</span><select value={line.unit} onChange={(event) => setReceiptLines(receiptLines.map((entry) => entry.id === line.id ? { ...entry, unit: event.currentTarget.value } : entry))}>{units.map((unit) => <option key={unit}>{unit}</option>)}</select></label><button className="button button-quiet" onClick={() => setReceiptLines(receiptLines.filter((entry) => entry.id !== line.id))} type="button">Omitir producto</button></div>
     })}<div className="pantry-dialog-actions"><button className="button button-quiet" onClick={() => setReceiptLines(null)} type="button">Cancelar</button><button className="button button-primary" onClick={confirmReceipt} type="button">Confirmar productos</button></div></section>}
 
-    {pantryLoading ? <LoadingScreen message="Cargando tu despensa…" variant="section" /> : search.status !== 'waiting' && (visibleItems.length === 0 ? <section className="pantry-empty" aria-label="Despensa vacía"><ClipboardList aria-hidden="true" size={34} /><h2>{items.length ? 'Sin resultados para estos filtros' : 'Tu despensa está vacía'}</h2><p>{items.length ? 'Probá otro nombre, categoría o estado.' : 'Añadí un ingrediente o cargá el kit de ejemplo para empezar.'}</p></section> : <section aria-label="Ingredientes de la despensa" className="pantry-list">
-      {visibleItems.map((item) => {
-        const status = getPantryStatus(item)
-        return <article className="pantry-item" key={item.id}>
-          <div className="pantry-item-main"><span className="pantry-item-symbol" aria-hidden="true">{item.name.charAt(0).toLocaleUpperCase('es')}</span><div><h2>{item.name}</h2><p>{item.category}</p></div></div>
-          <div className="pantry-item-amount"><strong>{formatPantryAmount(item.quantity, item.unit)}</strong><small>Cantidad</small></div>
-          <div className="pantry-item-status"><span className={`pantry-status pantry-status-${status.kind}`}>{status.label}</span><small>{item.minimum ? `Mínimo: ${formatPantryAmount(item.minimum, item.unit)}` : 'Sin mínimo'}</small></div>
-          <div className="pantry-item-expiry"><span>{pantryExpiryText(item)}</span></div>
-          <div className="pantry-item-actions"><button aria-label={`Editar ${item.name}`} className="pantry-icon-button" onClick={(event) => { focusBeforeDialog.current = event.currentTarget; setEditor(item) }} title="Editar ingrediente" type="button"><Pencil size={17} /></button><button aria-label={`Eliminar ${item.name}`} className="pantry-icon-button" onClick={(event) => { focusBeforeDialog.current = event.currentTarget; setDeleting(item) }} title="Eliminar ingrediente" type="button"><Trash2 size={17} /></button></div>
-        </article>
-      })}
-    </section>)}
+    {pantryLoading ? <LoadingScreen message="Cargando tu despensa…" variant="section" /> : search.status !== 'waiting' && (visibleItems.length === 0 ? <section className="pantry-empty" aria-label="Despensa vacía"><ClipboardList aria-hidden="true" size={34} /><h2>{items.length ? 'Sin resultados para estos filtros' : 'Tu despensa está vacía'}</h2><p>{items.length ? 'Probá otro nombre, categoría o estado.' : 'Añadí un ingrediente o cargá el kit de ejemplo para empezar.'}</p></section> : <>
+      <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="superior" label="despensa" ref={topPaginationRef} />
+      <section aria-label="Ingredientes de la despensa" className="pantry-list">
+        {pageItems.map((item) => {
+          const status = getPantryStatus(item)
+          return <article className="pantry-item" key={item.id}>
+            <div className="pantry-item-main"><span className="pantry-item-symbol" aria-hidden="true">{item.name.charAt(0).toLocaleUpperCase('es')}</span><div><h2>{item.name}</h2><p>{item.category}</p></div></div>
+            <div className="pantry-item-amount"><strong>{formatPantryAmount(item.quantity, item.unit)}</strong><small>Cantidad</small></div>
+            <div className="pantry-item-status"><span className={`pantry-status pantry-status-${status.kind}`}>{status.label}</span><small>{item.minimum ? `Mínimo: ${formatPantryAmount(item.minimum, item.unit)}` : 'Sin mínimo'}</small></div>
+            <div className="pantry-item-expiry"><span>{pantryExpiryText(item)}</span></div>
+            <div className="pantry-item-actions"><button aria-label={`Editar ${item.name}`} className="pantry-icon-button" onClick={(event) => { focusBeforeDialog.current = event.currentTarget; setEditor(item) }} title="Editar ingrediente" type="button"><Pencil size={17} /></button><button aria-label={`Eliminar ${item.name}`} className="pantry-icon-button" onClick={(event) => { focusBeforeDialog.current = event.currentTarget; setDeleting(item) }} title="Eliminar ingrediente" type="button"><Trash2 size={17} /></button></div>
+          </article>
+        })}
+      </section>
+      <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="inferior" label="despensa" />
+    </>)}
 
     <p className="pantry-footnote">{supabase ? 'Los datos se guardan en tu cuenta y se usan para indicar la disponibilidad de ingredientes en recetas.' : 'Los datos se guardan en este navegador y se usan para indicar la disponibilidad de ingredientes en recetas.'}</p>
     {editor && <PantryEditor item={editor} items={items} catalog={catalog} categories={categories} onClose={closeDialog} onSave={saveItem} />}

@@ -144,7 +144,7 @@ export function OnboardingPage({ initialProfile, onComplete }: OnboardingPagePro
               </li>)}
             </ol>
 
-            <PageHeader artwork="onboarding" compact title={currentStep.title} titleRef={heading} description={currentStep.description} />
+            <PageHeader artwork="onboarding" compact eyebrow="CONFIGURACIÓN INICIAL" title={currentStep.title} titleRef={heading} description={currentStep.description} />
 
             {step === 0 && <fieldset aria-label="Datos personales" className="onboarding-fieldset" disabled={saving}>
               <label className="onboarding-field">

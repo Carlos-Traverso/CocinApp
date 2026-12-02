@@ -7,7 +7,7 @@
 
   .recipe-preferences-note { scroll-margin-top: calc(var(--mobile-brand-height) + 8px); }
 
-  .recipe-pagination { flex-wrap: wrap; }
+  .recipe-pagination { flex-wrap: wrap; scroll-margin-top: calc(var(--mobile-brand-height) + 8px); }
   .recipe-pagination-pages { order: -1; width: 100%; max-width: none; justify-content: center; }
   .recipe-pagination-pages > [data-outside-mobile-range] { display: none; }
 
