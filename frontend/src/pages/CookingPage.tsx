@@ -264,11 +264,13 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
     <div aria-label="Progreso de la receta" aria-valuetext={`Paso ${currentStep} de ${stepCount}`} className="cooking-progress" role="progressbar" aria-valuemax={stepCount} aria-valuemin={0} aria-valuenow={currentStep}><div style={{ width: `${currentStep / stepCount * 100}%` }} /></div>
     <div className="cooking-content" ref={contentRef} role="region" aria-label="Instrucciones e ingredientes" tabIndex={0}>
     <main className="cooking-main">
-      <section aria-labelledby="cooking-step-title" className={`cooking-step${recipe.steps[session.stepIndex].length > 140 ? ' cooking-step-long' : ''}`}>
+      <section aria-labelledby="cooking-step-title" className="cooking-step">
         {reloadRequired && <div className="form-message error" role="alert"><strong>El progreso no quedó confirmado.</strong><p>Recargá la cocina antes de continuar.</p><button className="button button-primary" onClick={() => window.location.reload()} type="button">Recargar cocina</button></div>}
         {resumeMessage && <p className="cooking-resumed" role="status">{resumeMessage}</p>}
-        <div className="cooking-step-symbol"><CookingPot size={35} aria-hidden="true" /></div>
-        <h2 id="cooking-step-title">{recipe.steps[session.stepIndex]}</h2>
+        <div className="cooking-step-instruction">
+          <div className="cooking-step-symbol"><CookingPot size={28} aria-hidden="true" /></div>
+          <h2 id="cooking-step-title">{recipe.steps[session.stepIndex]}</h2>
+        </div>
         {recipe.crossContaminationNote && <p className="recipe-cross-contamination-note" role="note"><strong>Contaminación cruzada:</strong> {recipe.crossContaminationNote}</p>}
         {session.completed.includes(session.stepIndex) && <p className="cooking-step-status"><Check size={17} aria-hidden="true" /> Paso completado</p>}
         {guidance.specialInstructions && <p className="cooking-special-instruction">{guidance.specialInstructions}</p>}
