@@ -22,7 +22,7 @@ interface PageHeaderProps {
 }
 
 export function PageHeader({ title, titleId, titleRef, description, artwork, eyebrow, actions, compact }: PageHeaderProps) {
-  return <header className={compact ? 'page-header page-header-compact' : 'page-header'}>
+  return <header className={compact ? 'page-header page-header-compact' : 'page-header'} data-header-artwork={artwork}>
     <div className="page-header-copy">
       {eyebrow && <div className="page-header-eyebrow">{eyebrow}</div>}
       <h1 id={titleId} ref={titleRef} tabIndex={titleRef ? -1 : undefined}>{title}</h1>

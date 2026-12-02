@@ -1,3 +1,5 @@
+import { Pagination } from '../components/Pagination'
+import { useLocalPagination } from '../components/useLocalPagination'
 import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { useEffect, useState } from 'react'
@@ -69,15 +71,20 @@ export function HistoryPage() {
     preparationCounts.set(id, (preparationCounts.get(id) ?? 0) + 1)
   }
 
+  const { currentPage, pageCount, pageItems, changePage, topPaginationRef } = useLocalPagination(recent, 10)
+
   return <div className="page history-page">
     <PageHeader
       artwork="history"
-      eyebrow={<Link className="back-link" to="/recipes"><ArrowLeft size={16} aria-hidden="true" /> Recetas</Link>}
+      eyebrow="LO QUE YA COCINASTE"
       title="Historial de preparaciones"
       description={isRelationalCookingEnabled ? 'Recetas que cocinaste con tu cuenta.' : 'Tus preparaciones guardadas.'}
-      actions={history.length > 0 && <button className="button button-quiet" onClick={() => void clear()} type="button">
-        <Trash2 size={17} aria-hidden="true" /> Limpiar historial
-      </button>}
+      actions={<div className="history-head-actions">
+        <Link className="button button-quiet" to="/recipes"><ArrowLeft size={16} aria-hidden="true" /> Volver a recetas</Link>
+        {history.length > 0 && <button className="button button-quiet" onClick={() => void clear()} type="button">
+          <Trash2 size={17} aria-hidden="true" /> Limpiar historial
+        </button>}
+      </div>}
     />
 
     {loading ? <LoadingScreen message="Cargando historial…" variant="section" /> : loadFailed ? <section className="pantry-empty">
@@ -88,28 +95,31 @@ export function HistoryPage() {
       <CookingPot size={34} aria-hidden="true" />
       <h2>Todavía no cocinaste una receta</h2>
       <p>Elegí una receta y empezá el modo cocina.</p>
-      <Link className="button button-primary" to="/recipes">Explorar recetas</Link>
-    </section> : <section aria-label="Preparaciones recientes" className="history-list">
-      {recent.map(({ event, currentRecipe, recipe }) => {
-        const name = recipe?.name ?? 'Receta no disponible'
-        const count = preparationCounts.get(currentRecipe?.id ?? event.recipeId)
-        const active = currentRecipe && activeIds.has(currentRecipe.id)
-        const recipePath = currentRecipe && `/recipes/${encodeURIComponent(currentRecipe.id)}`
-        return <article className="history-row" key={event.id}>
-          {recipe ? <RecipeImage className="history-symbol" recipe={recipe} /> : <div aria-hidden="true" className="history-symbol green"><CookingPot size={26} /></div>}
-          <div className="history-copy">
-            <h2>{name}</h2>
-            <p><time dateTime={event.cookedAt}>{new Date(event.cookedAt).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}</time></p>
-            <p>{event.portions} {event.portions === 1 ? 'porción' : 'porciones'} · {count} {count === 1 ? 'vez preparada' : 'veces preparada'}</p>
-            {!active && recipe && <span className="history-status">{currentRecipe ? 'Inactiva' : 'Ya no disponible'}</span>}
-          </div>
-          <div className="history-actions">
-            {recipePath && <Link className="button button-quiet" to={recipePath}><BookOpen size={17} aria-hidden="true" /> Ver receta</Link>}
-            {active && <Link className="button button-primary" to={`${recipePath}/cook`}><CookingPot size={18} aria-hidden="true" /> Cocinar otra vez</Link>}
-            <button aria-label={`Eliminar preparación de ${name}`} className="pantry-icon-button" onClick={() => void remove(event)} type="button"><Trash2 size={17} aria-hidden="true" /></button>
-          </div>
-        </article>
-      })}
-    </section>}
+    </section> : <>
+      <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="superior" label="historial" ref={topPaginationRef} />
+      <section aria-label="Preparaciones recientes" className="history-list">
+        {pageItems.map(({ event, currentRecipe, recipe }) => {
+          const name = recipe?.name ?? 'Receta no disponible'
+          const count = preparationCounts.get(currentRecipe?.id ?? event.recipeId)
+          const active = currentRecipe && activeIds.has(currentRecipe.id)
+          const recipePath = currentRecipe && `/recipes/${encodeURIComponent(currentRecipe.id)}`
+          return <article className="history-row" key={event.id}>
+            {recipe ? <RecipeImage className="history-symbol" recipe={recipe} /> : <div aria-hidden="true" className="history-symbol green"><CookingPot size={26} /></div>}
+            <div className="history-copy">
+              <h2>{name}</h2>
+              <p><time dateTime={event.cookedAt}>{new Date(event.cookedAt).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' })}</time></p>
+              <p>{event.portions} {event.portions === 1 ? 'porción' : 'porciones'} · {count} {count === 1 ? 'vez preparada' : 'veces preparada'}</p>
+              {!active && recipe && <span className="history-status">{currentRecipe ? 'Inactiva' : 'Ya no disponible'}</span>}
+            </div>
+            <div className="history-actions">
+              {recipePath && <Link className="button button-quiet" to={recipePath}><BookOpen size={17} aria-hidden="true" /> Ver receta</Link>}
+              {active && <Link className="button button-primary" to={`${recipePath}/cook`}><CookingPot size={18} aria-hidden="true" /> Cocinar otra vez</Link>}
+              <button aria-label={`Eliminar preparación de ${name}`} className="pantry-icon-button" onClick={() => void remove(event)} type="button"><Trash2 size={17} aria-hidden="true" /></button>
+            </div>
+          </article>
+        })}
+      </section>
+      <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="inferior" label="historial" />
+    </>}
   </div>
 }

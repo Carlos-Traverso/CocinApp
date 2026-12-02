@@ -59,6 +59,7 @@ export function HomePage() {
   return <div className="page dashboard-page dashboard-focus-page">
     <PageHeader
       artwork="dashboard"
+      eyebrow="TU COCINA AL DÍA"
       title="Mi cocina"
       description="Consultá el plan de hoy y encontrá ideas para tu próxima comida."
     />

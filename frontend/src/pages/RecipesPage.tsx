@@ -1,7 +1,9 @@
+import { Pagination } from '../components/Pagination'
+import { useLocalPagination } from '../components/useLocalPagination'
 import { PageHeader } from '../components/PageHeader'
 import { LoadingScreen } from '../components/LoadingScreen'
 import { FilterSelect } from '../components/FilterSelect'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Clock3, Heart, Search, UsersRound } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { getPantryItems } from '../features/pantry/data/localPantryStore'
@@ -22,42 +24,10 @@ const dietOptions: Array<{ id: DietaryPreference; label: string }> = [
   { id: 'lactose-free', label: 'Sin lactosa' }, { id: 'nut-free', label: 'Sin frutos secos' },
 ]
 const recipesPerPage = 12
-const mobilePageButtonLimit = 4
 type RecipeMatches = Awaited<ReturnType<typeof recipeRepository.match>>
 type MatchResult = { filters: RecipeFilters } & (
   { status: 'ready'; matches: RecipeMatches } | { status: 'error' }
 )
-
-function scrollToPreferencesNotice(notice: HTMLParagraphElement | null) {
-  if (!notice) return
-  notice.focus({ preventScroll: true })
-  notice.scrollIntoView({ block: 'start' })
-}
-
-function RecipePagination({ currentPage, pageCount, onPageChange, position }: { currentPage: number; pageCount: number; onPageChange: (page: number) => void; position: 'superior' | 'inferior' }) {
-  if (pageCount <= 1) return null
-
-  const firstMobilePage = Math.floor((currentPage - 1) / mobilePageButtonLimit) * mobilePageButtonLimit + 1
-
-  return <nav aria-label={`Paginación ${position} de recetas`} className="recipe-pagination">
-    <button disabled={currentPage === 1} onClick={() => onPageChange(currentPage - 1)} type="button">Anterior</button>
-    <div className="recipe-pagination-pages">
-      {Array.from({ length: pageCount }, (_, index) => index + 1).map((page) => {
-        const outsideMobileRange = page < firstMobilePage || page >= firstMobilePage + mobilePageButtonLimit
-        return <button
-          aria-current={page === currentPage ? 'page' : undefined}
-          aria-label={`Ir a la página ${page}`}
-          className={page === currentPage ? 'active' : undefined}
-          data-outside-mobile-range={outsideMobileRange || undefined}
-          key={page}
-          onClick={() => onPageChange(page)}
-          type="button"
-        >{page}</button>
-      })}
-    </div>
-    <button disabled={currentPage === pageCount} onClick={() => onPageChange(currentPage + 1)} type="button">Siguiente</button>
-  </nav>
-}
 
 function RecipeArtwork({ recipe }: { recipe: Recipe }) {
   return <RecipeImage className="recipe-artwork recipe-artwork-card" recipe={recipe} />
@@ -77,9 +47,7 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
   const [loadingInputs, setLoadingInputs] = useState(true)
   const [loadFailed, setLoadFailed] = useState(false)
   const [loadAttempt, setLoadAttempt] = useState(0)
-  const [requestedPage, setRequestedPage] = useState(1)
   const preferencesNoticeRef = useRef<HTMLParagraphElement>(null)
-  const pendingPageScrollRef = useRef<number | null>(null)
   const [completionNotice] = useState(() => {
     const state = location.state as { completionMessage?: unknown } | null
     return typeof state?.completionMessage === 'string' ? state.completionMessage : ''
@@ -96,29 +64,12 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
   const loading = !failed && (loadingInputs || !currentResult)
   const visibleMatches = (currentResult?.status === 'ready' ? currentResult.matches : [])
     .filter(({ recipe }) => !favoritesOnly || favoriteIds.includes(recipe.id))
-  const pageCount = Math.ceil(visibleMatches.length / recipesPerPage)
-  const currentPage = Math.min(requestedPage, Math.max(1, pageCount))
-  const pageMatches = visibleMatches.slice((currentPage - 1) * recipesPerPage, currentPage * recipesPerPage)
+  const { currentPage, pageCount, pageItems: pageMatches, changePage, resetPage, topPaginationRef } =
+    useLocalPagination(visibleMatches, recipesPerPage, favoritesOnly ? undefined : preferencesNoticeRef)
   const candidateCount = favoritesOnly ? Math.min(catalogCount, favoriteIds.length) : catalogCount
 
-  useLayoutEffect(() => {
-    if (pendingPageScrollRef.current !== currentPage) return
-    pendingPageScrollRef.current = null
-    scrollToPreferencesNotice(preferencesNoticeRef.current)
-  }, [currentPage])
-
-  function changePage(page: number) {
-    if (page === currentPage) {
-      scrollToPreferencesNotice(preferencesNoticeRef.current)
-      return
-    }
-    pendingPageScrollRef.current = page
-    setRequestedPage(page)
-  }
-
   function updateFilters(next: Parameters<typeof setFilters>[0]) {
-    pendingPageScrollRef.current = null
-    setRequestedPage(1)
+    resetPage()
     setFilters(next)
   }
 
@@ -172,6 +123,7 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
     <section aria-labelledby="recipe-catalog-title" className="recipe-catalog recipe-catalog-primary" id="recipe-catalog">
       <PageHeader
         artwork={favoritesOnly ? 'favorites' : 'recipes'}
+        eyebrow={favoritesOnly ? 'TUS RECETAS GUARDADAS' : 'IDEAS PARA COCINAR'}
         title={favoritesOnly ? 'Todas tus favoritas' : 'Explorá el catálogo'}
         titleId="recipe-catalog-title"
         description={favoritesOnly ? 'Volvé a encontrar las recetas que guardaste para cocinar más adelante.' : 'Encontrá recetas según tus gustos y los ingredientes que tenés.'}
@@ -198,14 +150,14 @@ export function RecipesPage({ favoritesOnly = false }: { favoritesOnly?: boolean
     </section>
     {currentResult?.status === 'ready' && candidateCount > visibleMatches.length && <p className="recipe-filter-exclusions" role="status">{candidateCount - visibleMatches.length} {candidateCount - visibleMatches.length === 1 ? 'receta no coincide' : 'recetas no coinciden'} con la búsqueda, los filtros y las preferencias dietéticas.</p>}
     {loading ? <LoadingScreen message="Cargando recetas…" variant="section" /> : failed ? <section className="pantry-empty"><h2>No se pudieron cargar las recetas</h2><p>Volvé a intentarlo para consultar el recetario.</p><button className="button button-primary" onClick={retryLoad} type="button">Reintentar</button></section> : visibleMatches.length === 0 ? <section className="pantry-empty"><h2>{favoritesOnly && favoriteIds.length === 0 ? 'Todavía no guardaste recetas' : 'No encontramos recetas'}</h2><p>{favoritesOnly && favoriteIds.length === 0 ? 'Explorá el catálogo y tocá el corazón de una receta.' : 'Probá limpiar filtros o revisar tus preferencias dietéticas y la despensa.'}</p></section> : <>
-    <RecipePagination currentPage={currentPage} onPageChange={changePage} pageCount={pageCount} position="superior" />
+    <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="superior" label="recetas" ref={favoritesOnly ? topPaginationRef : undefined} />
     <section aria-label="Listado de recetas" className="recipe-grid">
       {pageMatches.map(({ recipe, percentage, label }) => {
         const favorite = favoriteIds.includes(recipe.id)
         return <article className="recipe-card" key={recipe.id}><RecipeArtwork recipe={recipe} /><div className="recipe-body"><div className="recipe-card-top"><span className="recipe-category">{recipeMealShifts(recipe).join(' · ')}</span><button aria-label={`${favorite ? 'Quitar' : 'Agregar'} ${recipe.name} ${favorite ? 'de' : 'a'} favoritos`} aria-pressed={favorite} className="recipe-favorite" onClick={() => toggleFavorite(recipe.id)} type="button"><Heart fill={favorite ? 'currentColor' : 'none'} size={19} /></button></div><h2><Link to={`/recipes/${recipe.id}`}>{recipe.name}</Link></h2><p>{recipe.description}</p>{recipe.dietaryTags?.length ? <p className="recipe-dietary-tags">{recipe.dietaryTags.join(' · ')}</p> : null}<div className="recipe-meta"><span><Clock3 size={15} /> {recipe.minutes} min</span><span><UsersRound size={15} /> {recipe.portions} porciones</span><span>{recipe.difficulty}</span></div><p className={`recipe-availability ${percentage === 100 ? 'complete' : ''}`}>{label} · {percentage}%</p><Link className="recipe-card-link" to={`/recipes/${recipe.id}`}>Ver receta <ArrowRight aria-hidden="true" size={16} /></Link></div></article>
       })}
     </section>
-    <RecipePagination currentPage={currentPage} onPageChange={changePage} pageCount={pageCount} position="inferior" />
+    <Pagination currentPage={currentPage} pageCount={pageCount} onPageChange={changePage} position="inferior" label="recetas" />
     </>}
   </div>
 }
