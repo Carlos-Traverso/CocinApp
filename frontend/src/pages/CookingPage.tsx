@@ -73,9 +73,7 @@ function CookingRecipePage({ id, requestedPortions, setSearchParams }: { id: str
   const stepIndex = session?.stepIndex
 
   useLayoutEffect(() => {
-    if (window.matchMedia('(max-width: 750px)').matches) {
-      contentRef.current?.scrollTo({ top: 0, behavior: 'instant' })
-    }
+    contentRef.current?.scrollTo({ top: 0, behavior: 'instant' })
   }, [stepIndex])
 
   useEffect(() => {
