@@ -38,20 +38,22 @@ test('desktop sessions expire after eight hours without activity', () => {
   assert.equal(hasSessionExpired('user-a', 'desktop', 1_000 + 8 * hour, storage), true)
 })
 
-test('mobile browser sessions expire after seven inactive days', () => {
+test('mobile browser sessions expire after eight inactive hours', () => {
   const storage = new MemoryStorage()
   startSessionPolicy('user-a', 1_000, storage)
 
-  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 7 * day - 1, storage), false)
-  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 7 * day, storage), true)
+  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 8 * hour - 1, storage), false)
+  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 8 * hour, storage), true)
 })
 
 test('activity renews inactivity time but never extends the thirty-day maximum', () => {
   const storage = new MemoryStorage()
   startSessionPolicy('user-a', 1_000, storage)
-  recordSessionActivity('user-a', 1_000 + 6 * day, storage, 'mobile')
+  for (let elapsed = 6 * hour; elapsed < 30 * day; elapsed += 6 * hour) {
+    assert.equal(recordSessionActivity('user-a', 1_000 + elapsed, storage, 'mobile'), true)
+  }
 
-  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 12 * day, storage), false)
+  assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 30 * day - 1, storage), false)
   assert.equal(hasSessionExpired('user-a', 'mobile', 1_000 + 30 * day, storage), true)
 })
 
