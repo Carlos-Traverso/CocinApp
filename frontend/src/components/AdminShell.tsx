@@ -75,11 +75,13 @@ export function AdminShell() {
           </NavLink>
         })}
       </nav>
-      <div className="sidebar-foot admin-identity">
-        <span className="avatar" aria-hidden="true"><ShieldCheck size={18} /></span>
-        <span><strong>{session?.name || 'Administrador'}</strong><small>{session?.email || 'Cuenta local de demostración'}</small></span>
+      <div className="admin-sidebar-footer">
+        <div className="admin-identity">
+          <span className="avatar" aria-hidden="true"><ShieldCheck size={18} /></span>
+          <span><strong>{session?.name || 'Administrador'}</strong><small>{session?.email || 'Cuenta local de demostración'}</small></span>
+        </div>
+        <button className="sidebar-logout" disabled={loggingOut} onClick={() => void logout()} type="button"><LogOut size={18} aria-hidden="true" /><span>{loggingOut ? 'Cerrando…' : 'Cerrar sesión'}</span></button>
       </div>
-      <button className="sidebar-logout" disabled={loggingOut} onClick={() => void logout()} type="button"><LogOut size={18} aria-hidden="true" /><span>{loggingOut ? 'Cerrando…' : 'Cerrar sesión'}</span></button>
     </aside>
     <main className="main-content admin-main-content" data-page-background={currentSection?.key ?? 'admin'} inert={drawerOpen}>
       <header className="admin-topbar">

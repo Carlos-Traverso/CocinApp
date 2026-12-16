@@ -84,11 +84,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px
   .app-sidebar-logout { flex: none; border-radius: 9px; }
 }
 
-.sidebar-foot { display: flex; align-items: center; gap: 11px; margin-top: auto; border-top: 1px solid var(--line); padding: 18px 7px 0; }
 .avatar { display: grid; width: 35px; height: 35px; place-items: center; border-radius: 50%; background: #f7e7ce; color: #744d1d; font-weight: 750; }
-.sidebar-foot strong, .sidebar-foot small { display: block; }
-.sidebar-foot strong { font-size: 13px; }
-.sidebar-foot small { margin-top: 2px; color: var(--muted); font-size: 11px; }
 .main-content { min-height: 100vh; margin-left: 248px; padding: 45px clamp(24px, 5vw, 76px) 64px; }
 .page { width: min(100%, 1120px); margin: 0 auto; border: 1px solid var(--line); border-radius: 16px; background: #fff; padding: clamp(18px, 3vw, 32px); box-shadow: 0 12px 32px #263c280a; }
 .eyebrow { margin-bottom: 8px; color: var(--green); }
@@ -608,7 +604,7 @@ html:has(.profile-password-dialog[open]), body:has(.profile-password-dialog[open
 .pantry-confirm .pantry-dialog-actions { margin-top: 25px; }
 
 .admin-shell { background: #f3f5f1; }
-.admin-sidebar { background: #202b24; border-color: #344238; color: #f5f7f4; }
+.admin-sidebar { overflow-y: auto; background: #202b24; border-color: #344238; color: #f5f7f4; }
 .admin-sidebar .brand-logo-name { color: #d7ead3; }
 .admin-sidebar .brand-logo-mark { border-radius: 8px; background: #f8f5ea; padding: 4px; }
 .admin-sidebar .sidebar-label { color: #bbcabd; }
@@ -621,8 +617,13 @@ html:has(.profile-password-dialog[open]), body:has(.profile-password-dialog[open
 .admin-breadcrumb { display: flex; align-items: center; gap: 8px; color: #6c766d; font-size: 12px; }
 .admin-breadcrumb a:hover { color: var(--green-dark); text-decoration: underline; }
 .admin-breadcrumb strong { color: #263029; }
-.admin-identity { border-color: #435347; }
-.admin-identity small { color: #c1cec2; }
+.admin-sidebar-footer { display: grid; flex: none; gap: 14px; margin-top: auto; padding-top: 16px; }
+.admin-identity { display: flex; align-items: center; gap: 11px; border-top: 1px solid #435347; padding: 16px 7px 0; }
+.admin-identity .avatar { flex: none; }
+.admin-identity > span:last-child { min-width: 0; }
+.admin-identity strong, .admin-identity small { display: block; line-height: 1.4; }
+.admin-identity strong { font-size: 13px; }
+.admin-identity small { margin-top: 2px; color: #c1cec2; font-size: 11px; }
 .sidebar-logout { display: flex; min-height: 43px; align-items: center; justify-content: flex-start; gap: 11px; border: 1px solid #546657; border-radius: 6px; background: transparent; color: white; padding: 0 11px; text-align: left; cursor: pointer; }
 .sidebar-logout:hover { background: #34483a; }
 .tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 19px; border-bottom: 1px solid var(--line); }
@@ -808,11 +809,10 @@ html:has(.profile-password-dialog[open]), body:has(.profile-password-dialog[open
   .admin-shell { padding-bottom: 0; }
   .admin-sidebar { inset: 0 auto 0 0; z-index: 80; width: min(292px, 86vw); height: 100dvh; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 0; border: 0; border-right: 1px solid #415045; box-shadow: 18px 0 45px #10191242; padding: 24px 17px 18px; transform: translateX(-105%); transition: transform .22s ease; }
   .admin-shell.drawer-open .admin-sidebar { transform: translateX(0); }
-  .admin-sidebar .wordmark, .admin-sidebar .sidebar-label, .admin-sidebar .sidebar-foot { display: flex; }
+  .admin-sidebar .wordmark, .admin-sidebar .sidebar-label { display: flex; }
   .admin-sidebar .wordmark { margin: 0 0 38px 8px; }
   .admin-sidebar .primary-nav { display: grid; height: auto; justify-content: stretch; gap: 4px; }
   .admin-sidebar .primary-nav .nav-link { min-height: 43px; flex: initial; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 0 11px; font-size: 14px; }
-  .admin-sidebar .sidebar-foot { margin-top: auto; }
   .admin-sidebar .sidebar-logout { min-height: 43px; flex-direction: row; justify-content: flex-start; gap: 11px; padding: 0 11px; font-size: 13px; }
   .admin-drawer-close { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 6px; }
   .admin-drawer-overlay { position: fixed; inset: 0; z-index: 70; border: 0; background: #1019128f; }
