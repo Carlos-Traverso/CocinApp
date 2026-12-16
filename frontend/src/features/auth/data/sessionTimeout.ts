@@ -16,7 +16,7 @@ const activityWriteIntervalMs = 60_000
 
 export const sessionTimeouts = {
   desktopIdleMs: 8 * 60 * 60 * 1000,
-  mobileIdleMs: 7 * 24 * 60 * 60 * 1000,
+  mobileIdleMs: 8 * 60 * 60 * 1000,
   maximumLifetimeMs: 30 * 24 * 60 * 60 * 1000,
 } as const
 
